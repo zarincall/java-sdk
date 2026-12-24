@@ -45,6 +45,10 @@ public final class ZarinCallClient {
     /** پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد */
     private static final String DEFAULT_MESSAGE = "درخواست ناموفق بود.";
 
+    /** پیام کلیدی که قابل قرار گرفتن در هدر نیست؛ مقدار کلید در پیام نمی‌آید */
+    private static final String INVALID_TOKEN_MESSAGE =
+            "کلید قالب درستی ندارد؛ آن را دوباره از پنل https://my.zarincall.ir کپی کنید.";
+
     /** نمونه‌ی بدون اعتبارسنجی SSL — فقط یک بار و فقط اگر sslVerify خاموش باشد ساخته می‌شود */
     private static volatile HttpClient insecureHttp;
 
@@ -74,7 +78,7 @@ public final class ZarinCallClient {
                     .timeout(Duration.ofSeconds(timeout))
                     .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
-                    .header("Authorization", "Bearer " + ZarinCallConfig.token)
+                    .header("Authorization", "Bearer " + token())
                     .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
                     .build();
 
@@ -138,6 +142,19 @@ public final class ZarinCallClient {
      */
     public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType) {
         return send(url, body, dataType, ZarinCallConfig.timeoutSeconds);
+    }
+
+    /**
+     * کلید آماده‌ی ارسال: فاصله و خط جدید ابتدا و انتهای آن حذف می‌شود.
+     * کلید با نویسه‌ی غیرمجاز پیش از ساخت هدر رد می‌شود، چون متن خطای جاوا مقدار هدر را در بر دارد.
+     */
+    private static String token() {
+        String token = ZarinCallConfig.token == null ? "" : ZarinCallConfig.token.strip();
+
+        if (!token.matches("[ -~]*")) {
+            throw new IllegalStateException(INVALID_TOKEN_MESSAGE);
+        }
+        return token;
     }
 
     /**

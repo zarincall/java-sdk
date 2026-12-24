@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # زرین کال – SDK رسمی برای Java
 
 ## ۱. معرفی زرین کال
@@ -33,39 +35,57 @@
 
 **گام ۱ — دریافت و نصب SDK.** دستورهای زیر پروژه را دریافت و در مخزن محلی Maven نصب می‌کنند:
 
+</div>
+
 ```bash
 git clone https://github.com/zarincall/java-sdk.git
 cd java-sdk
 mvn install
 ```
 
+<div dir="rtl">
+
 سپس SDK را به `pom.xml` پروژه‌ی خود اضافه کنید:
+
+</div>
 
 ```xml
 <dependency>
     <groupId>ir.zarincall</groupId>
     <artifactId>zarincall-sdk</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
 </dependency>
 ```
+
+<div dir="rtl">
 
 به‌جای نصب، می‌توانید پوشه‌ی `src/main/java/ir/zarincall` را در پروژه‌ی خود کپی کنید و وابستگی `com.fasterxml.jackson.core:jackson-databind:2.23.1` را به آن بیفزایید.
 
 **گام ۲ — تنظیم کلید.** در PowerShell:
 
+</div>
+
 ```powershell
 $env:ZARINCALL_TOKEN = "YOUR_API_TOKEN"
 ```
 
+<div dir="rtl">
+
 در Linux و macOS:
+
+</div>
 
 ```bash
 export ZARINCALL_TOKEN="YOUR_API_TOKEN"
 ```
 
+<div dir="rtl">
+
 **گام ۳ — اجرا.** نمونه کد زیر را داخل متد `main` قرار دهید، شماره‌ی خود را بنویسید و برنامه را اجرا کنید.
 
 ### نمونه کد شروع سریع
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTPService;
@@ -78,9 +98,13 @@ else
     System.out.println("خطا: " + result.message());
 ```
 
+<div dir="rtl">
+
 خط `import` در ابتدای فایل قرار می‌گیرد. این نمونه یک تماس واقعی با شماره‌ی واردشده برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. نمونه‌ی کامل در [Example.java](src/main/java/ir/zarincall/sdk/example/Example.java) آمده است.
 
 سه تنظیم `token`، `timeoutSeconds` و `sslVerify` کنار هم در `ZarinCallConfig` قرار دارند. مهلت پاسخ علاوه بر آن، در هر فراخوانی نیز قابل تغییر است:
+
+</div>
 
 ```java
 import ir.zarincall.sdk.ZarinCallConfig;
@@ -90,26 +114,33 @@ ZarinCallConfig.timeoutSeconds = 30;
 ZarinCallConfig.sslVerify = true;
 ```
 
+<div dir="rtl">
+
 ### احراز هویت
 
 احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) از منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 
-- کافی است `ZarinCallConfig.token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر `Authorization: Bearer {token}` همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر توکن ندارد.
+- کافی است `ZarinCallConfig.token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر توکن ندارد.
 - کلید نامعتبر یا تنظیم‌نشده با `success() == false` و `code() == 403` برمی‌گردد (بخش ۹).
+- فاصله و خط جدید ابتدا و انتهای کلید خودکار حذف می‌شود. کلیدی که نویسه‌ی غیرمجاز داشته باشد ارسال نمی‌شود و راهنمای اصلاح آن در <code dir="ltr">message()</code> می‌آید؛ مقدار کلید در این پیام نیست.
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
 - توکن فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
 
 ### مهلت پاسخ (timeout)
 
-تنظیم `ZarinCallConfig.timeoutSeconds` مهلت سراسری سرویس‌های سبک بر حسب ثانیه است و مقدار پیش‌فرض آن ۳۰ است. هر سرویس مهلت پیش‌فرض خود (`defaultTimeout()`) را دارد و این مقدار برای سرویس‌های حجیم ۱۲۰ ثانیه است. تغییر مقدار سراسری، مهلت سرویس‌های حجیم را تغییر نمی‌دهد.
+تنظیم `ZarinCallConfig.timeoutSeconds` مهلت سراسری سرویس‌های سبک بر حسب ثانیه است و مقدار پیش‌فرض آن ۳۰ است. هر سرویس مهلت پیش‌فرض خود (<code dir="ltr">defaultTimeout()</code>) را دارد و این مقدار برای سرویس‌های حجیم ۱۲۰ ثانیه است. تغییر مقدار سراسری، مهلت سرویس‌های حجیم را تغییر نمی‌دهد.
 
 نسخه‌ی کوتاه هر متد از مهلت پیش‌فرض همان سرویس استفاده می‌کند. برای تغییر مهلت در یک فراخوانی، آرگومان آخر (`timeoutSeconds`) را بدهید:
+
+</div>
 
 ```java
 var result = ir.zarincall.sdk.services.MessageSendOTPService.post("482615", "09120000000", 10);
 ```
 
-با پایان مهلت، خروجی همان `ApiResult<T>` با `success() == false` و متن خطا در `message()` است و هیچ استثنایی پرتاب نمی‌شود.
+<div dir="rtl">
+
+با پایان مهلت، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `success() == false` و متن خطا در <code dir="ltr">message()</code> است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -123,18 +154,20 @@ var result = ir.zarincall.sdk.services.MessageSendOTPService.post("482615", "091
 
 ## ۴. قرارداد خروجی
 
-خروجی همه‌ی سرویس‌ها یک شیء `ApiResult<T>` با چهار عضو است:
+خروجی همه‌ی سرویس‌ها یک شیء <code dir="ltr">ApiResult&lt;T&gt;</code> با چهار عضو است:
 
 | عضو | نوع | توضیح |
 |---|---|---|
-| `success()` | `boolean` | فقط در صورت موفق بودن سرویس `true` است |
-| `code()` | `int` | کد نتیجه‌ی سرویس |
-| `message()` | `String` | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
-| `data()` | `T` | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
+| <code dir="ltr">success()</code> | `boolean` | فقط در صورت موفق بودن سرویس `true` است |
+| <code dir="ltr">code()</code> | `int` | کد نتیجه‌ی سرویس |
+| <code dir="ltr">message()</code> | `String` | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
+| <code dir="ltr">data()</code> | `T` | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
 
-> همیشه اول `success()` را بررسی کنید، سپس در صورت `null` نبودن `data()`، مقدار آن را بخوانید.
+> همیشه اول <code dir="ltr">success()</code> را بررسی کنید، سپس در صورت `null` نبودن <code dir="ltr">data()</code>، مقدار آن را بخوانید.
 
 الگوی استاندارد مدیریت خطا:
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
@@ -150,7 +183,9 @@ if (result.data() != null)
     System.out.println("مانده‌ی اعتبار: " + result.data().pulse());
 ```
 
-هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر استثنایی رخ داده باشد، متن آن در `message()` است.
+<div dir="rtl">
+
+هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر استثنایی رخ داده باشد، متن آن در <code dir="ltr">message()</code> است.
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
@@ -192,6 +227,8 @@ if (result.data() != null)
 | `mobile` | `String` | بله | شماره‌ی موبایل کاربر | `09120000000` |
 | `description` | `String` | بله | شرح اتصال | `اتصال نرم‌افزار فروش` |
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.ConnectionNewService;
 
@@ -206,13 +243,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "Token": "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** توکن موقت را نگه دارید؛ این مقدار همراه با کد پیامک‌شده به سرویس `Connection/Confirm` داده می‌شود.
 
@@ -224,6 +267,8 @@ else
 |---|---|---|---|---|
 | `token` | `String` | بله | توکن موقت دریافت‌شده از سرویس Connection/New | `5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284` |
 | `verifyCode` | `String` | بله | کد پیامک‌شده به کاربر | `574026` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.ConnectionConfirmService;
@@ -238,13 +283,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "ID": "c07f1a96-8d32-4e5b-b148-5a6e93d7204f"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** شناسه‌ی نشست را نگه دارید؛ سرویس‌های `Connection/IsValid` و `Connection/Terminate` به آن نیاز دارند.
 
@@ -255,6 +306,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `id` | `String` | بله | شناسه‌ی نشست | `c07f1a96-8d32-4e5b-b148-5a6e93d7204f` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.ConnectionIsValidService;
@@ -267,9 +320,11 @@ else
     System.out.println(result.message());
 ```
 
-این سرویس فیلد نتیجه ندارد و `data()` همیشه `null` است.
+<div dir="rtl">
 
-> **نکته:** معتبر بودن نشست با `success()` مشخص می‌شود.
+این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+
+> **نکته:** معتبر بودن نشست با <code dir="ltr">success()</code> مشخص می‌شود.
 
 ### پایان نشست — Connection/Terminate
 
@@ -279,6 +334,8 @@ else
 |---|---|---|---|---|
 | `userId` | `String` | بله | شناسه‌ی کاربر | `3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54` |
 | `id` | `String` | بله | شناسه‌ی نشست | `c07f1a96-8d32-4e5b-b148-5a6e93d7204f` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.ConnectionTerminateService;
@@ -293,7 +350,9 @@ else
     System.out.println(result.message());
 ```
 
-این سرویس فیلد نتیجه ندارد و `data()` همیشه `null` است.
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
 
 ### ارسال پیام صوتی — Message/Send
 
@@ -302,9 +361,11 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
-| `numbers` | `List<String>` | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | `["09120000000", "02100000000"]` |
+| `numbers` | <code dir="ltr">List&lt;String&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendService;
@@ -321,13 +382,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. `MsgID` را برای دریافت وضعیت با `Message/Get` نگه دارید.
 
@@ -338,11 +405,13 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
-| `numbers` | `List<String>` | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | `["09120000000", "02100000000"]` |
+| `numbers` | <code dir="ltr">List&lt;String&gt;</code> | بله | فهرست شماره‌ی گیرندگان با صفر ابتدایی | <code dir="ltr">["09120000000", "02100000000"]</code> |
 | `digit` | `int` | بله | عدد تعاملی که مخاطب شماره‌گیری می‌کند | `5` |
 | `sms` | `String` | بله | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال گروهی و پردازش فهرست گیرندگان.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendIVCService;
@@ -359,13 +428,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. در فایل صوتی، عدد تعاملی را به مخاطب اعلام کنید.
 
@@ -375,7 +450,7 @@ else
 
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `data` | `List<SmartModel>` | بله | فهرست پیام‌ها؛ برای هر گیرنده یک عضو | جدول SmartModel |
+| `data` | <code dir="ltr">List&lt;SmartModel&gt;</code> | بله | فهرست پیام‌ها؛ برای هر گیرنده یک عضو | جدول SmartModel |
 
 عضوهای `SmartModel`:
 
@@ -389,6 +464,8 @@ else
 | `sms` | `String` | خیر | متن پیامک تعاملی | `از همراهی شما سپاسگزاریم.` |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: تبدیل متن هر گیرنده به صوت.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendSmartService;
@@ -405,7 +482,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -415,6 +496,8 @@ else
   ]
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. برای ارسال پیامک تعاملی، `sms` را به‌عنوان آخرین مقدار `SmartModel` بدهید.
 
@@ -427,6 +510,8 @@ else
 | `code` | `String` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `482615` |
 | `number` | `String` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `09120000000` |
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.MessageSendOTPService;
 
@@ -438,13 +523,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. کد را سمت سرور خود تولید و نگه‌داری کنید (سناریوی ۱ در بخش ۷).
 
@@ -457,6 +548,8 @@ else
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی پیش‌اعلان | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
 | `code` | `String` | بله | کد تاییدی که برای گیرنده خوانده می‌شود | `482615` |
 | `number` | `String` | بله | شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی | `09120000000` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTP2Service;
@@ -471,13 +564,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند. فایل پیش‌اعلان را یک بار با `Voice/UploadBase64` یا `Voice/TextToVoice` بسازید و شناسه‌ی آن را نگه دارید.
 
@@ -488,6 +587,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `msgId` | `String` | بله | شناسه‌ی پیام صوتی | `A41D7E30-5C96-4B28-8F17-2E90B6D4735C` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageDeleteService;
@@ -500,7 +601,9 @@ else
     System.out.println(result.message());
 ```
 
-این سرویس فیلد نتیجه ندارد و `data()` همیشه `null` است.
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
 
 > **نکته:** این سرویس پیام را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -511,6 +614,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `msgId` | `String` | بله | شناسه‌ی پیام صوتی | `A41D7E30-5C96-4B28-8F17-2E90B6D4735C` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageGetService;
@@ -524,7 +629,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -547,13 +656,17 @@ else
 }
 ```
 
-> **نکته:** اطلاعات پیام داخل `result.data().data()` است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
+<div dir="rtl">
+
+> **نکته:** اطلاعات پیام داخل <code dir="ltr">result.data().data()</code> است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
 
 ### دریافت مانده‌ی اعتبار — User/GetPulse
 
 مانده‌ی اعتبار حساب بر حسب پالس.
 
 این سرویس پارامتر ورودی ندارد.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
@@ -566,13 +679,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "Pulse": 52400
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** این سرویس تماسی برقرار نمی‌کند و برای بررسی درستی کلید نیز مناسب است (بخش ۸).
 
@@ -585,6 +704,8 @@ else
 | `userId` | `String` | بله | شناسه‌ی کاربر گیرنده‌ی اعتبار | `3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54` |
 | `pulseAmount` | `int` | بله | مقدار پالس برای انتقال | `5000` |
 | `description` | `String` | بله | شرح انتقال | `شارژ ماهانه‌ی شعبه` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.UserTransferPulseService;
@@ -599,7 +720,9 @@ else
     System.out.println(result.message());
 ```
 
-این سرویس فیلد نتیجه ندارد و `data()` همیشه `null` است.
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
 
 > **نکته:** این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
 
@@ -619,6 +742,8 @@ else
 | `company` | `String` | خیر | نام شرکت یا کسب‌وکار | `نام شرکت کاربر` |
 | `email` | `String` | خیر | نشانی ایمیل | `نشانی ایمیل کاربر` |
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.UserSignUpService;
 import ir.zarincall.sdk.services.UserSignUpService.UserSignUpRequest;
@@ -633,13 +758,19 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
   "ID": "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54"
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** مقدار `domain` را پیش از استفاده از پشتیبانی زرین کال دریافت کنید. برای پارامتر اختیاری بدون مقدار، `null` بدهید؛ این پارامترها ارسال نمی‌شوند.
 
@@ -654,6 +785,8 @@ else
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: ارسال فایل حجیم.
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.VoiceUploadBase64Service;
 
@@ -667,7 +800,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -675,7 +812,9 @@ else
 }
 ```
 
-> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به `post(Path)` بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، `success()` برابر `false` است و دلیل در `message()` می‌آید. اگر محتوای Base64 را از پیش دارید، از `post(fileName, fileByteBase64)` استفاده کنید.
+<div dir="rtl">
+
+> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">post(Path)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، <code dir="ltr">success()</code> برابر `false` است و دلیل در <code dir="ltr">message()</code> می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">post(fileName, fileByteBase64)</code> استفاده کنید.
 
 ### دریافت مشخصات فایل صوتی — Voice/Get
 
@@ -684,6 +823,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.VoiceGetService;
@@ -696,7 +837,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -714,7 +859,9 @@ else
 }
 ```
 
-> **نکته:** مشخصات فایل داخل `result.data().data()` است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
+<div dir="rtl">
+
+> **نکته:** مشخصات فایل داخل <code dir="ltr">result.data().data()</code> است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
 
 ### حذف فایل صوتی — Voice/Delete
 
@@ -723,6 +870,8 @@ else
 | نام | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.VoiceDeleteService;
@@ -735,7 +884,9 @@ else
     System.out.println(result.message());
 ```
 
-این سرویس فیلد نتیجه ندارد و `data()` همیشه `null` است.
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
 
 > **نکته:** این سرویس فایل صوتی را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -754,6 +905,8 @@ else
 | `pageSize` | `Integer` | خیر | تعداد در هر صفحه؛ پیش‌فرض 100 | `20` |
 | `search` | `String` | خیر | کلیدواژه‌ی جستجو | `نوبت` |
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.VoiceListService;
 import ir.zarincall.sdk.services.VoiceListService.VoiceListRequest;
@@ -766,7 +919,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -786,7 +943,9 @@ else
 }
 ```
 
-> **نکته:** فهرست فایل‌ها داخل `result.data().dataList()` است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است. برای فهرست بدون فیلتر، `post()` یا `post(new VoiceListRequest(page, pageSize))` را فراخوانی کنید.
+<div dir="rtl">
+
+> **نکته:** فهرست فایل‌ها داخل <code dir="ltr">result.data().dataList()</code> است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است. برای فهرست بدون فیلتر، <code dir="ltr">post()</code> یا <code dir="ltr">post(new VoiceListRequest(page, pageSize))</code> را فراخوانی کنید.
 
 ### دریافت محتوای فایل صوتی — Voice/Download
 
@@ -797,6 +956,8 @@ else
 | `voiceId` | `String` | بله | شناسه‌ی فایل صوتی | `6F2C9A14-73B8-4D05-9E61-C8A7150B3D92` |
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: دریافت فایل حجیم.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.VoiceDownloadService;
@@ -809,7 +970,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -817,6 +982,8 @@ else
   "FileByteBase64": "UklGRiQAAABXQVZF..."
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** برای ذخیره‌ی فایل، `FileByteBase64` را با `Base64.getDecoder().decode` به بایت تبدیل کنید و نام و مسیر فایل را خود برنامه تعیین کند.
 
@@ -834,6 +1001,8 @@ else
 
 مهلت پیش‌فرض این سرویس ۱۲۰ ثانیه است؛ دلیل: پردازش و تبدیل متن به صوت.
 
+</div>
+
 ```java
 import ir.zarincall.sdk.services.VoiceTextToVoiceService;
 
@@ -846,7 +1015,11 @@ else
     System.out.println(result.message());
 ```
 
+<div dir="rtl">
+
 نمونه‌ی `data`:
+
+</div>
 
 ```json
 {
@@ -854,6 +1027,8 @@ else
   "VoiceBase64": null
 }
 ```
+
+<div dir="rtl">
 
 > **نکته:** با `saveDays` بزرگ‌تر از صفر، `VoiceID` و با `saveDays` برابر صفر، `VoiceBase64` برمی‌گردد.
 
@@ -864,6 +1039,8 @@ else
 ### سناریو ۱ — ورود با کد تایید تلفنی
 
 کد سمت برنامه تولید می‌شود، پنج دقیقه اعتبار دارد، پس از مصرف حذف می‌شود و ارسال مجدد آن تا دو دقیقه ممکن نیست.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTPService;
@@ -893,11 +1070,15 @@ public class OtpLogin {
 }
 ```
 
+<div dir="rtl">
+
 > **هشدار:** کد تایید را در پاسخ HTTP یا لاگ برنگردانید. تعداد دفعات بررسی کد را نیز برای هر شماره محدود کنید. `ConcurrentHashMap` برای تست مناسب است؛ در محیط production از Redis یا Spring Cache با زمان انقضا استفاده کنید.
 
 ### سناریو ۲ — پیام صوتی از روی متن
 
 متن به فایل صوتی تبدیل و سپس ارسال می‌شود. `MsgID` را نگه دارید و وضعیت را بعداً، در یک درخواست جداگانه، با متد `status` دریافت کنید.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.*;
@@ -926,9 +1107,13 @@ public class VoiceMessage {
 }
 ```
 
+<div dir="rtl">
+
 ### سناریو ۳ — بررسی مانده‌ی اعتبار پیش از ارسال گروهی
 
 حداقل اعتبار لازم را خود برنامه تعیین می‌کند و ارسال فقط در صورت کافی بودن مانده انجام می‌شود.
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.*;
@@ -952,19 +1137,27 @@ public class BulkMessage {
 }
 ```
 
+<div dir="rtl">
+
 ## ۸. بررسی اتصال و کلید
 
 این دو گام هیچ تماسی برقرار نمی‌کنند.
 
 **گام ۱ — مسیر شبکه.** دستور زیر را روی سرور خود اجرا کنید:
 
+</div>
+
 ```bash
 curl https://ws.zarincall.ir/apiv2/Connection/Check
 ```
 
+<div dir="rtl">
+
 پاسخ متنی که با `ok` شروع می‌شود یعنی سرور زرین کال در دسترس است. این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد. پاسخ آن JSON نیست و از SDK فراخوانی نمی‌شود.
 
 **گام ۲ — درستی کلید.** این قطعه کد برای health check در Spring Boot نیز مناسب است:
+
+</div>
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
@@ -977,16 +1170,18 @@ else
     System.out.println("خطا " + result.code() + ": " + result.message());
 ```
 
+<div dir="rtl">
+
 موفق بودن یعنی کلید معتبر است و مانده‌ی اعتبار در `Pulse` برمی‌گردد. کد `403` یعنی کلید نامعتبر است یا IP سرور شما مجاز نیست.
 
 ## ۹. مدیریت خطا
 
-فقط `success()` را بررسی کنید:
+فقط <code dir="ltr">success()</code> را بررسی کنید:
 
-- مقدار `success() == true` یعنی پاسخ پردازش شده و قابل استفاده است و `data()` نتیجه‌ی موردنظر را دارد.
-- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `message()` و معادل عددی همان دلیل در `code()` است.
+- مقدار `success() == true` یعنی پاسخ پردازش شده و قابل استفاده است و <code dir="ltr">data()</code> نتیجه‌ی موردنظر را دارد.
+- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در <code dir="ltr">message()</code> و معادل عددی همان دلیل در <code dir="ltr">code()</code> است.
 
-مقدار `code() == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب `ApiResult<T>` برمی‌گردند.
+مقدار `code() == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب <code dir="ltr">ApiResult&lt;T&gt;</code> برمی‌گردند.
 
 خطاهای رایج:
 
@@ -1017,8 +1212,10 @@ else
 - مشخصات OpenAPI: [https://ws.zarincall.ir/json](https://ws.zarincall.ir/json)
 - مستندات Postman: [https://documenter.getpostman.com/view/15680541/TzRPjUYw](https://documenter.getpostman.com/view/15680541/TzRPjUYw)
 - مخزن: [https://github.com/zarincall/java-sdk](https://github.com/zarincall/java-sdk)
-- تعرفه‌ها: [https://www.zarincall.ir/pricing/](https://www.zarincall.ir/pricing/)
+- تعرفه‌ها: [https://www.zarincall.ir/pricing/&lrm;](https://www.zarincall.ir/pricing/)
 - تلفن: `90009955`
 - ایمیل: [info@zarincall.ir](mailto:info@zarincall.ir)
 - نشانی: تهران، خیابان مطهری، پلاک ۲۸
 - شبکه‌های اجتماعی: [تلگرام](https://t.me/zarincall)، [بله](https://ble.ir/zarincall)، [روبیکا](https://rubika.ir/zarincall)، [اینستاگرام](https://instagram.com/zarincall)، [لینکدین](https://linkedin.com/company/zarincall)
+
+</div>

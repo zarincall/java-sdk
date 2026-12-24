@@ -22,16 +22,11 @@ public final class ConnectionIsValidService {
     private ConnectionIsValidService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * بررسی معتبر بودن یک نشست
      *
      * @param id             شناسه‌ی نشست
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return معتبر بودن نشست در success()
      */
     public static ApiResult<Void> post(String id, int timeoutSeconds) {
@@ -42,12 +37,12 @@ public final class ConnectionIsValidService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param id شناسه‌ی نشست
      * @return معتبر بودن نشست در success()
      */
     public static ApiResult<Void> post(String id) {
-        return post(id, defaultTimeout());
+        return post(id, ZarinCallConfig.timeoutSeconds);
     }
 }

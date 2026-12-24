@@ -24,27 +24,19 @@ public final class MessageSendOTPService {
     }
 
     /**
-     * نتیجه‌ی سرویس ارسال کد تایید تلفنی (OTP)
+     * نتیجه‌ی ارسال کد تایید تلفنی
      *
      * @param msgId شناسه‌ی پیام صوتی
      */
-    public record MessageSendOTPData(
-            @JsonProperty("MsgID") String msgId) {
-    }
-
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
+    public record MessageSendOTPData(@JsonProperty("MsgID") String msgId) {
     }
 
     /**
      * خواندن کد تایید برای گیرنده با تماس تلفنی
      *
-     * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
-     *
      * @param code           کد تاییدی که برای گیرنده خوانده می‌شود
      * @param number         شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی پیام در data().msgId()
      */
     public static ApiResult<MessageSendOTPData> post(String code, String number, int timeoutSeconds) {
@@ -56,15 +48,13 @@ public final class MessageSendOTPService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
-     *
-     * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param code   کد تاییدی که برای گیرنده خوانده می‌شود
      * @param number شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
      * @return شناسه‌ی پیام در data().msgId()
      */
     public static ApiResult<MessageSendOTPData> post(String code, String number) {
-        return post(code, number, defaultTimeout());
+        return post(code, number, ZarinCallConfig.timeoutSeconds);
     }
 }

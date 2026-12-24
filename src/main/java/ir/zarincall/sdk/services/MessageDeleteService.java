@@ -22,18 +22,13 @@ public final class MessageDeleteService {
     private MessageDeleteService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * حذف یک پیام ارسالی
      *
      * <p>این سرویس داده را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
      *
      * @param msgId          شناسه‌ی پیام صوتی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return حذف شدن پیام در success()
      */
     public static ApiResult<Void> post(String msgId, int timeoutSeconds) {
@@ -44,7 +39,7 @@ public final class MessageDeleteService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * <p>این سرویس داده را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
      *
@@ -52,6 +47,6 @@ public final class MessageDeleteService {
      * @return حذف شدن پیام در success()
      */
     public static ApiResult<Void> post(String msgId) {
-        return post(msgId, defaultTimeout());
+        return post(msgId, ZarinCallConfig.timeoutSeconds);
     }
 }

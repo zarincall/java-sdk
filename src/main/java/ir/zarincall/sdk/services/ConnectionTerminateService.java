@@ -22,17 +22,12 @@ public final class ConnectionTerminateService {
     private ConnectionTerminateService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * خاتمه دادن به یک نشست
      *
      * @param userId         شناسه‌ی کاربر
      * @param id             شناسه‌ی نشست
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return پایان یافتن نشست در success()
      */
     public static ApiResult<Void> post(String userId, String id, int timeoutSeconds) {
@@ -44,13 +39,13 @@ public final class ConnectionTerminateService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param userId شناسه‌ی کاربر
      * @param id     شناسه‌ی نشست
      * @return پایان یافتن نشست در success()
      */
     public static ApiResult<Void> post(String userId, String id) {
-        return post(userId, id, defaultTimeout());
+        return post(userId, id, ZarinCallConfig.timeoutSeconds);
     }
 }

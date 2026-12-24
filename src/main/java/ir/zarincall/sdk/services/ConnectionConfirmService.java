@@ -32,17 +32,12 @@ public final class ConnectionConfirmService {
             @JsonProperty("ID") String id) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * تایید توکن موقت با کد پیامک‌شده و دریافت شناسه‌ی نشست
      *
      * @param token          توکن موقت دریافت‌شده از سرویس Connection/New
      * @param verifyCode     کد پیامک‌شده به کاربر
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی نشست در data().id()
      */
     public static ApiResult<ConnectionConfirmData> post(String token, String verifyCode, int timeoutSeconds) {
@@ -54,13 +49,13 @@ public final class ConnectionConfirmService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param token      توکن موقت دریافت‌شده از سرویس Connection/New
      * @param verifyCode کد پیامک‌شده به کاربر
      * @return شناسه‌ی نشست در data().id()
      */
     public static ApiResult<ConnectionConfirmData> post(String token, String verifyCode) {
-        return post(token, verifyCode, defaultTimeout());
+        return post(token, verifyCode, ZarinCallConfig.timeoutSeconds);
     }
 }

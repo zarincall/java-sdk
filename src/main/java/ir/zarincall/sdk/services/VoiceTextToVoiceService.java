@@ -10,6 +10,7 @@ package ir.zarincall.sdk.services;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ir.zarincall.sdk.ApiResult;
 import ir.zarincall.sdk.ZarinCallClient;
+import ir.zarincall.sdk.ZarinCallConfig;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -33,11 +34,6 @@ public final class VoiceTextToVoiceService {
             @JsonProperty("VoiceBase64") String voiceBase64) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — پردازش و تبدیل متن به صوت */
-    private static int defaultTimeout() {
-        return 120;
-    }
-
     /**
      * ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم
      *
@@ -46,7 +42,7 @@ public final class VoiceTextToVoiceService {
      * @param text           متن فایل صوتی
      * @param saveDays       مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل
      * @param speechType     موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، به دلیل پردازش و تبدیل متن به صوت
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه یا محتوای فایل صوتی در data()
      */
     public static ApiResult<VoiceTextToVoiceData> post(
@@ -67,7 +63,7 @@ public final class VoiceTextToVoiceService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param title      عنوان فایل صوتی
      * @param gender     گوینده: آقا = 1، خانم = 2
@@ -82,6 +78,6 @@ public final class VoiceTextToVoiceService {
             String text,
             int saveDays,
             int speechType) {
-        return post(title, gender, text, saveDays, speechType, defaultTimeout());
+        return post(title, gender, text, saveDays, speechType, ZarinCallConfig.timeoutSeconds);
     }
 }

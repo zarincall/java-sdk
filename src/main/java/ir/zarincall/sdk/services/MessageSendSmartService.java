@@ -10,6 +10,7 @@ package ir.zarincall.sdk.services;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ir.zarincall.sdk.ApiResult;
 import ir.zarincall.sdk.ZarinCallClient;
+import ir.zarincall.sdk.ZarinCallConfig;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -64,18 +65,13 @@ public final class MessageSendSmartService {
         }
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — تبدیل متن هر گیرنده به صوت */
-    private static int defaultTimeout() {
-        return 120;
-    }
-
     /**
      * تبدیل متن اختصاصی هر گیرنده به صوت و برقراری تماس
      *
      * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
      *
      * @param data           فهرست پیام‌ها؛ برای هر گیرنده یک عضو
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، به دلیل تبدیل متن هر گیرنده به صوت
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی پیام‌ها در data().msgIds()
      */
     public static ApiResult<MessageSendSmartData> post(List<SmartModel> data, int timeoutSeconds) {
@@ -86,7 +82,7 @@ public final class MessageSendSmartService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
      *
@@ -94,6 +90,6 @@ public final class MessageSendSmartService {
      * @return شناسه‌ی پیام‌ها در data().msgIds()
      */
     public static ApiResult<MessageSendSmartData> post(List<SmartModel> data) {
-        return post(data, defaultTimeout());
+        return post(data, ZarinCallConfig.timeoutSeconds);
     }
 }

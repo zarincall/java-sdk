@@ -32,11 +32,6 @@ public final class MessageSendOTP2Service {
             @JsonProperty("MsgID") String msgId) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * پخش پیام صوتی دلخواه پیش از خواندن کد تایید
      *
@@ -45,7 +40,7 @@ public final class MessageSendOTP2Service {
      * @param voiceId        شناسه‌ی فایل صوتی پیش‌اعلان
      * @param code           کد تاییدی که برای گیرنده خوانده می‌شود
      * @param number         شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی پیام در data().msgId()
      */
     public static ApiResult<MessageSendOTP2Data> post(
@@ -62,7 +57,7 @@ public final class MessageSendOTP2Service {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
      *
@@ -72,6 +67,6 @@ public final class MessageSendOTP2Service {
      * @return شناسه‌ی پیام در data().msgId()
      */
     public static ApiResult<MessageSendOTP2Data> post(String voiceId, String code, String number) {
-        return post(voiceId, code, number, defaultTimeout());
+        return post(voiceId, code, number, ZarinCallConfig.timeoutSeconds);
     }
 }

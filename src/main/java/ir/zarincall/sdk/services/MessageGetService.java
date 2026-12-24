@@ -67,16 +67,11 @@ public final class MessageGetService {
             @JsonProperty("SendDes") String sendDes) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * وضعیت ارسال و تعداد موفق و ناموفق یک پیام
      *
      * @param msgId          شناسه‌ی پیام صوتی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return اطلاعات پیام در data().data()
      */
     public static ApiResult<MessageGetData> post(String msgId, int timeoutSeconds) {
@@ -87,12 +82,12 @@ public final class MessageGetService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param msgId شناسه‌ی پیام صوتی
      * @return اطلاعات پیام در data().data()
      */
     public static ApiResult<MessageGetData> post(String msgId) {
-        return post(msgId, defaultTimeout());
+        return post(msgId, ZarinCallConfig.timeoutSeconds);
     }
 }

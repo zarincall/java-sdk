@@ -8,11 +8,11 @@
 package ir.zarincall.sdk;
 
 /**
- * تنظیمات سراسری SDK: کلید، مهلت پاسخ و اعتبارسنجی SSL
+ * تنظیمات سراسری SDK: کلید، مقدار Timeout و اعتبارسنجی SSL
  *
- * <p>این SDK فقط سمت سرور اجرا می‌شود. توکن را در برنامه‌ای که به دست کاربر نهایی می‌رسد
+ * <p>این SDK فقط سمت سرور اجرا می‌شود. کلید را در برنامه‌ای که به دست کاربر نهایی می‌رسد
  * (اپ Android، برنامه‌ی JavaFX یا Swing، یا هر JAR توزیع‌شده) قرار ندهید؛
- * توکن از فایل JAR یا APK قابل استخراج است.
+ * کلید از فایل JAR یا APK قابل استخراج است.
  */
 public final class ZarinCallConfig {
 
@@ -23,11 +23,10 @@ public final class ZarinCallConfig {
     public static String token = System.getenv().getOrDefault("ZARINCALL_TOKEN", "YOUR_API_TOKEN");
 
     /**
-     * مهلت سراسری پاسخ به ثانیه — پیش‌فرض سرویس‌های سبک.
-     * هر سرویس پیش‌فرض خودش را دارد (سرویس‌های حجیم بیشتر) و در هر فراخوانی
-     * با آرگومان timeoutSeconds قابل تغییر است.
+     * مقدار Timeout همه‌ی سرویس‌ها به ثانیه؛
+     * در هر فراخوانی با آرگومان timeoutSeconds قابل تغییر است.
      */
-    public static int timeoutSeconds = 30;
+    public static int timeoutSeconds = 90;
 
     /**
      * اعتبارسنجی SSL — فقط اگر سرور شما خطای گواهی می‌دهد این را false کنید.

@@ -31,15 +31,10 @@ public final class UserGetPulseService {
             @JsonProperty("Pulse") int pulse) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * مانده‌ی اعتبار حساب بر حسب پالس
      *
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return مانده‌ی اعتبار در data().pulse()
      */
     public static ApiResult<UserGetPulseData> post(int timeoutSeconds) {
@@ -47,11 +42,11 @@ public final class UserGetPulseService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @return مانده‌ی اعتبار در data().pulse()
      */
     public static ApiResult<UserGetPulseData> post() {
-        return post(defaultTimeout());
+        return post(ZarinCallConfig.timeoutSeconds);
     }
 }

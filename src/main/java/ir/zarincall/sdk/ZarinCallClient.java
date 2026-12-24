@@ -18,20 +18,25 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
-import java.time.Duration;
 import java.util.List;
+import java.util.StringJoiner;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 
 /** هسته‌ی ارسال درخواست؛ همه‌ی سرویس‌ها از متد send همین کلاس استفاده می‌کنند */
 public final class ZarinCallClient {
 
-    // هیچ timeout ثابتی اینجا نیست؛ مهلت فقط از سرویس می‌آید و روی HttpRequest.timeout اعمال می‌شود
+    // مقدار Timeout در متد send کنترل می‌شود، نه اینجا
     private static final HttpClient HTTP = HttpClient.newHttpClient();
 
     private static final ObjectMapper MAPPER = new ObjectMapper()
@@ -56,38 +61,60 @@ public final class ZarinCallClient {
     }
 
     /**
-     * ارسال درخواست به وب‌سرویس‌های زرین کال
+     * ارسال درخواست GET یا POST
      *
      * @param <T>      نوع نتیجه‌ی سرویس
+     * @param method   متد HTTP
      * @param url      آدرس کامل و ثابت سرویس
-     * @param body     بدنه‌ی درخواست
+     * @param input    ورودی سرویس؛ در POST بدنه‌ی JSON و در GET پارامترهای آدرس
      * @param dataType نوع نتیجه‌ی سرویس (فیلدهای پاسخ به‌جز R_*)
-     * @param timeout  مهلت پاسخ به ثانیه — از سرویس می‌آید (پیش‌فرض همان سرویس یا مقدار کاربر)
+     * @param timeout  مقدار Timeout به ثانیه
      * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
      */
-    public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType, int timeout) {
+    public static <T> ApiResult<T> send(
+            String method, String url, Object input, Class<T> dataType, int timeout) {
         // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
         ApiResult<T> result = ApiResult.fail(DEFAULT_MESSAGE);
 
         try {
+            // مقدار نامعتبر پیش از ارسال رد می‌شود تا درخواستی به سرور نرسد
+            if (timeout <= 0) {
+                throw new IllegalArgumentException("مقدار Timeout باید بزرگ‌تر از صفر باشد.");
+            }
+
             // ۲) ارتباط با سرور
-            String json = MAPPER.writeValueAsString(body);
+            boolean isGet = method.equals("GET");
 
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(timeout))
-                    .header("Content-Type", "application/json")
+            HttpRequest.Builder request = HttpRequest.newBuilder()
+                    .uri(URI.create(isGet ? url + toQuery(input) : url))
                     .header("Accept", "application/json")
-                    .header("Authorization", "Bearer " + token())
-                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
-                    .build();
+                    .header("Authorization", "Bearer " + token());
 
-            HttpResponse<String> response = client().send(
-                    request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            // درخواست GET بدنه و هدر Content-Type ندارد
+            if (!isGet) {
+                String json = MAPPER.writeValueAsString(input);
+                request.header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8));
+            }
+
+            CompletableFuture<HttpResponse<String>> reply = client().sendAsync(
+                    request.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+            // مقدار Timeout کل پاسخ را پوشش می‌دهد؛ با پایان آن، خود درخواست هم لغو می‌شود
+            HttpResponse<String> response = reply.copy().completeOnTimeout(null, timeout, TimeUnit.SECONDS).get();
+            if (response == null) {
+                reply.cancel(true);
+                throw new HttpTimeoutException("پاسخ سرور در زمان تعیین‌شده نرسید.");
+            }
 
             // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
             // JSON نامعتبر یا خارج از قالب → استثنا → catch
-            JsonNode root = MAPPER.readTree(response.body());
+            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+            String text = response.body().strip().replace("\"", "");
+            boolean isText = dataType == String.class && text.startsWith("ok");
+            JsonNode root = isText
+                    ? MAPPER.createObjectNode().put("R_Success", true)
+                    : MAPPER.readTree(response.body());
 
             if (root == null || !root.has("R_Success")) {
                 throw new IllegalStateException("پاسخ سرور قالب استاندارد ندارد.");
@@ -112,19 +139,24 @@ public final class ZarinCallClient {
             T data = success && !fields.isEmpty()
                     ? MAPPER.treeToValue(fields, dataType)
                     : null;
+            if (isText) {
+                data = dataType.cast(text);
+            }
 
             // پر کردن result — آخرین دستور داخل try
             result = new ApiResult<>(success, code, message, data);
 
         } catch (Exception e) {
-            // ۳) هر خطایی (اتصال، مهلت پاسخ، قطع شدن، JSON نامعتبر) — فقط message پر می‌شود
+            // ۳) هر خطایی (اتصال، Timeout، قطع شدن، JSON نامعتبر) — فقط message پر می‌شود
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
 
-            String text = e.getMessage();
+            // خطای ارتباط داخل ExecutionException می‌آید
+            Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
+            String error = cause.getMessage();
             result = result.withMessage(
-                    text == null || text.isBlank() ? e.getClass().getSimpleName() : text);
+                    error == null || error.isBlank() ? cause.getClass().getSimpleName() : error);
         }
 
         // ۴) تنها نقطه‌ی بازگشت
@@ -132,16 +164,27 @@ public final class ZarinCallClient {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت سراسری ZarinCallConfig.timeoutSeconds
+     * ارسال درخواست POST
      *
      * @param <T>      نوع نتیجه‌ی سرویس
      * @param url      آدرس کامل و ثابت سرویس
      * @param body     بدنه‌ی درخواست
      * @param dataType نوع نتیجه‌ی سرویس (فیلدهای پاسخ به‌جز R_*)
+     * @param timeout  مقدار Timeout به ثانیه
      * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
      */
-    public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType) {
-        return send(url, body, dataType, ZarinCallConfig.timeoutSeconds);
+    public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType, int timeout) {
+        return send("POST", url, body, dataType, timeout);
+    }
+
+    /** تبدیل ورودی GET به query string؛ پارامتر بدون مقدار ارسال نمی‌شود */
+    private static String toQuery(Object input) {
+        ObjectNode fields = MAPPER.valueToTree(input);
+        StringJoiner query = new StringJoiner("&", "?", "").setEmptyValue("");
+        fields.fieldNames().forEachRemaining(name -> query.add(
+                name + "=" + URLEncoder.encode(fields.get(name).asText(), StandardCharsets.UTF_8)));
+
+        return query.toString();
     }
 
     /**

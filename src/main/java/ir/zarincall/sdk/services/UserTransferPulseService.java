@@ -22,11 +22,6 @@ public final class UserTransferPulseService {
     private UserTransferPulseService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * انتقال پالس از حساب کسب‌وکار به کاربر زیرمجموعه
      *
@@ -35,7 +30,7 @@ public final class UserTransferPulseService {
      * @param userId         شناسه‌ی کاربر گیرنده‌ی اعتبار
      * @param pulseAmount    مقدار پالس برای انتقال
      * @param description    شرح انتقال
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return انجام شدن انتقال در success()
      */
     public static ApiResult<Void> post(
@@ -52,7 +47,7 @@ public final class UserTransferPulseService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * <p>این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
      *
@@ -62,6 +57,6 @@ public final class UserTransferPulseService {
      * @return انجام شدن انتقال در success()
      */
     public static ApiResult<Void> post(String userId, int pulseAmount, String description) {
-        return post(userId, pulseAmount, description, defaultTimeout());
+        return post(userId, pulseAmount, description, ZarinCallConfig.timeoutSeconds);
     }
 }

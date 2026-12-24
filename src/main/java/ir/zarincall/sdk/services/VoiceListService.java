@@ -67,16 +67,11 @@ public final class VoiceListService {
         }
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب
      *
      * @param request        ورودی سرویس
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return فهرست فایل‌ها در data().dataList()
      */
     public static ApiResult<VoiceListData> post(VoiceListRequest request, int timeoutSeconds) {
@@ -84,17 +79,17 @@ public final class VoiceListService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param request ورودی سرویس
      * @return فهرست فایل‌ها در data().dataList()
      */
     public static ApiResult<VoiceListData> post(VoiceListRequest request) {
-        return post(request, defaultTimeout());
+        return post(request, ZarinCallConfig.timeoutSeconds);
     }
 
     /**
-     * صفحه‌ی اول فهرست، بدون فیلتر و با مهلت پیش‌فرض این سرویس
+     * صفحه‌ی اول فهرست، بدون فیلتر و با مقدار Timeout سراسری
      *
      * @return فهرست فایل‌ها در data().dataList()
      */

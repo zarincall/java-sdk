@@ -32,11 +32,6 @@ public final class ConnectionNewService {
             @JsonProperty("Token") String token) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * ایجاد توکن موقت برای اتصال سامانه‌ی شما به زرین کال
      *
@@ -44,7 +39,7 @@ public final class ConnectionNewService {
      * @param userId         شناسه‌ی کاربر
      * @param mobile         شماره‌ی موبایل کاربر
      * @param description    شرح اتصال
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return توکن موقت در data().token()
      */
     public static ApiResult<ConnectionNewData> post(
@@ -63,7 +58,7 @@ public final class ConnectionNewService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param businessId  شناسه‌ی کسب‌وکار؛ از پشتیبانی زرین کال دریافت می‌شود
      * @param userId      شناسه‌ی کاربر
@@ -76,6 +71,6 @@ public final class ConnectionNewService {
             String userId,
             String mobile,
             String description) {
-        return post(businessId, userId, mobile, description, defaultTimeout());
+        return post(businessId, userId, mobile, description, ZarinCallConfig.timeoutSeconds);
     }
 }

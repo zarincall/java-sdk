@@ -10,6 +10,7 @@ package ir.zarincall.sdk.services;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ir.zarincall.sdk.ApiResult;
 import ir.zarincall.sdk.ZarinCallClient;
+import ir.zarincall.sdk.ZarinCallConfig;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -33,16 +34,11 @@ public final class VoiceDownloadService {
             @JsonProperty("FileByteBase64") String fileByteBase64) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — دریافت فایل حجیم */
-    private static int defaultTimeout() {
-        return 120;
-    }
-
     /**
      * دریافت نام و محتوای Base64 فایل صوتی
      *
      * @param voiceId        شناسه‌ی فایل صوتی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، به دلیل دریافت فایل حجیم
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return نام و محتوای فایل در data()
      */
     public static ApiResult<VoiceDownloadData> post(String voiceId, int timeoutSeconds) {
@@ -53,12 +49,12 @@ public final class VoiceDownloadService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param voiceId شناسه‌ی فایل صوتی
      * @return نام و محتوای فایل در data()
      */
     public static ApiResult<VoiceDownloadData> post(String voiceId) {
-        return post(voiceId, defaultTimeout());
+        return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

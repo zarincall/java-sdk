@@ -57,16 +57,11 @@ public final class VoiceGetService {
             @JsonProperty("StoreForEver") boolean storeForEver) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * مشخصات یک فایل صوتی ذخیره‌شده
      *
      * @param voiceId        شناسه‌ی فایل صوتی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return مشخصات فایل در data().data()
      */
     public static ApiResult<VoiceGetData> post(String voiceId, int timeoutSeconds) {
@@ -77,12 +72,12 @@ public final class VoiceGetService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param voiceId شناسه‌ی فایل صوتی
      * @return مشخصات فایل در data().data()
      */
     public static ApiResult<VoiceGetData> post(String voiceId) {
-        return post(voiceId, defaultTimeout());
+        return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

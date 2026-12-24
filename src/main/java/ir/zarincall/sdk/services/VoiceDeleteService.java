@@ -22,18 +22,13 @@ public final class VoiceDeleteService {
     private VoiceDeleteService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ZarinCallConfig.timeoutSeconds;
-    }
-
     /**
      * حذف یک فایل صوتی ذخیره‌شده
      *
      * <p>این سرویس داده را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
      *
      * @param voiceId        شناسه‌ی فایل صوتی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return حذف شدن فایل در success()
      */
     public static ApiResult<Void> post(String voiceId, int timeoutSeconds) {
@@ -44,7 +39,7 @@ public final class VoiceDeleteService {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * <p>این سرویس داده را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
      *
@@ -52,6 +47,6 @@ public final class VoiceDeleteService {
      * @return حذف شدن فایل در success()
      */
     public static ApiResult<Void> post(String voiceId) {
-        return post(voiceId, defaultTimeout());
+        return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

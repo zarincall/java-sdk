@@ -10,6 +10,7 @@ package ir.zarincall.sdk.services;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import ir.zarincall.sdk.ApiResult;
 import ir.zarincall.sdk.ZarinCallClient;
+import ir.zarincall.sdk.ZarinCallConfig;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,17 +36,12 @@ public final class VoiceUploadBase64Service {
             @JsonProperty("VoiceID") String voiceId) {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — ارسال فایل حجیم */
-    private static int defaultTimeout() {
-        return 120;
-    }
-
     /**
      * بارگذاری فایل صوتی با محتوای Base64
      *
      * @param fileName       نام فایل همراه با پسوند
      * @param fileByteBase64 محتوای فایل به‌صورت Base64
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، به دلیل ارسال فایل حجیم
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی فایل صوتی در data().voiceId()
      */
     public static ApiResult<VoiceUploadBase64Data> post(
@@ -60,21 +56,21 @@ public final class VoiceUploadBase64Service {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param fileName       نام فایل همراه با پسوند
      * @param fileByteBase64 محتوای فایل به‌صورت Base64
      * @return شناسه‌ی فایل صوتی در data().voiceId()
      */
     public static ApiResult<VoiceUploadBase64Data> post(String fileName, String fileByteBase64) {
-        return post(fileName, fileByteBase64, defaultTimeout());
+        return post(fileName, fileByteBase64, ZarinCallConfig.timeoutSeconds);
     }
 
     /**
      * بارگذاری فایل صوتی از روی مسیر فایل
      *
      * @param filePath       مسیر فایل صوتی روی سرور شما
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه، به دلیل ارسال فایل حجیم
+     * @param timeoutSeconds مقدار Timeout به ثانیه
      * @return شناسه‌ی فایل صوتی در data().voiceId()
      */
     public static ApiResult<VoiceUploadBase64Data> post(Path filePath, int timeoutSeconds) {
@@ -82,13 +78,13 @@ public final class VoiceUploadBase64Service {
     }
 
     /**
-     * نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param filePath مسیر فایل صوتی روی سرور شما
      * @return شناسه‌ی فایل صوتی در data().voiceId()
      */
     public static ApiResult<VoiceUploadBase64Data> post(Path filePath) {
-        return post(filePath, defaultTimeout());
+        return post(filePath, ZarinCallConfig.timeoutSeconds);
     }
 
     /**

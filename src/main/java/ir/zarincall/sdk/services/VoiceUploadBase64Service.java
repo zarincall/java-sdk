@@ -30,10 +30,18 @@ public final class VoiceUploadBase64Service {
     /**
      * نتیجه‌ی سرویس بارگذاری فایل صوتی
      *
-     * @param voiceId شناسه‌ی فایل صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param VoiceID   شناسه‌ی فایل صوتی
      */
     public record VoiceUploadBase64Data(
-            @JsonProperty("VoiceID") String voiceId) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("VoiceID") String VoiceID) implements ApiResult {
     }
 
     /**
@@ -42,9 +50,9 @@ public final class VoiceUploadBase64Service {
      * @param fileName       نام فایل همراه با پسوند
      * @param fileByteBase64 محتوای فایل به‌صورت Base64
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی فایل صوتی در data().voiceId()
+     * @return شناسه‌ی فایل صوتی در VoiceID()
      */
-    public static ApiResult<VoiceUploadBase64Data> post(
+    public static VoiceUploadBase64Data post(
             String fileName,
             String fileByteBase64,
             int timeoutSeconds) {
@@ -60,9 +68,9 @@ public final class VoiceUploadBase64Service {
      *
      * @param fileName       نام فایل همراه با پسوند
      * @param fileByteBase64 محتوای فایل به‌صورت Base64
-     * @return شناسه‌ی فایل صوتی در data().voiceId()
+     * @return شناسه‌ی فایل صوتی در VoiceID()
      */
-    public static ApiResult<VoiceUploadBase64Data> post(String fileName, String fileByteBase64) {
+    public static VoiceUploadBase64Data post(String fileName, String fileByteBase64) {
         return post(fileName, fileByteBase64, ZarinCallConfig.timeoutSeconds);
     }
 
@@ -71,9 +79,9 @@ public final class VoiceUploadBase64Service {
      *
      * @param filePath       مسیر فایل صوتی روی سرور شما
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی فایل صوتی در data().voiceId()
+     * @return شناسه‌ی فایل صوتی در VoiceID()
      */
-    public static ApiResult<VoiceUploadBase64Data> post(Path filePath, int timeoutSeconds) {
+    public static VoiceUploadBase64Data post(Path filePath, int timeoutSeconds) {
         return ZarinCallClient.send(URL, new FileBody(filePath), VoiceUploadBase64Data.class, timeoutSeconds);
     }
 
@@ -81,15 +89,15 @@ public final class VoiceUploadBase64Service {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param filePath مسیر فایل صوتی روی سرور شما
-     * @return شناسه‌ی فایل صوتی در data().voiceId()
+     * @return شناسه‌ی فایل صوتی در VoiceID()
      */
-    public static ApiResult<VoiceUploadBase64Data> post(Path filePath) {
+    public static VoiceUploadBase64Data post(Path filePath) {
         return post(filePath, ZarinCallConfig.timeoutSeconds);
     }
 
     /**
      * بدنه‌ی بارگذاری از روی مسیر فایل.
-     * فایل هنگام ساخت JSON در هسته خوانده می‌شود؛ پس خطای خواندن فایل هم در message() برمی‌گردد.
+     * فایل هنگام ساخت JSON در هسته خوانده می‌شود؛ پس خطای خواندن فایل هم در R_Message() برمی‌گردد.
      */
     private static final class FileBody {
 

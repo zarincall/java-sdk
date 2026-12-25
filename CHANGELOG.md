@@ -4,6 +4,24 @@
 
 همه‌ی تغییرات مهم ZarinCall Java SDK در این فایل ثبت می‌شود.
 
+## 2.0.0
+
+خروجی همه‌ی سرویس‌ها عیناً با ساختار OpenAPI زرین کال یکی شد؛ نام‌ها در مستندات وب‌سرویس و SDK یکسان‌اند.
+
+- تغییر ناسازگار: فیلدهای وضعیت با نام اصلی خود می‌آیند: `R_Success`، `R_Code`، `R_Error` و `R_Message`
+- تغییر ناسازگار: فیلدهای نتیجه، مثل `MsgID` و `Pulse`، مستقیم و با همان نام OpenAPI در خروجی هستند
+- تغییر ناسازگار: نوع خروجی هر سرویس همان `record` نتیجه است و `ApiResult` رابط مشترک آن‌هاست؛ سرویس بدون فیلد نتیجه `ApiStatus` برمی‌گرداند
+- پاسخ سرور بدون تغییر برمی‌گردد و `R_Error` هم در دسترس است
+- متن پاسخ `Connection/Check` در `R_Message` می‌آید
+
+برای ارتقا، در کد خود این نام‌ها را جایگزین کنید:
+
+- به‌جای <code dir="ltr">success()</code>، <code dir="ltr">code()</code> و <code dir="ltr">message()</code> از <code dir="ltr">R_Success()</code>، <code dir="ltr">R_Code()</code> و <code dir="ltr">R_Message()</code> استفاده کنید.
+- به‌جای <code dir="ltr">result.data().msgId()</code> بنویسید <code dir="ltr">result.MsgID()</code>.
+- اگر نوع خروجی را صریح نوشته‌اید، به‌جای <code dir="ltr">ApiResult&lt;MessageSendOTPData&gt;</code> بنویسید `MessageSendOTPData`.
+
+نام کلاس‌ها، متدهای سرویس و پارامترهای آن‌ها تغییری نکرده است.
+
 ## 1.1.0
 
 پوشش کامل عملیات وب‌سرویس و تنظیم ساده‌تر Timeout؛ فراخوانی‌های فعلی بدون تغییر کار می‌کنند.

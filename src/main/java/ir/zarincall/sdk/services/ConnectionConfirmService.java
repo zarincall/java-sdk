@@ -26,10 +26,18 @@ public final class ConnectionConfirmService {
     /**
      * نتیجه‌ی سرویس تایید نشست
      *
-     * @param id شناسه‌ی نشست
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param ID        شناسه‌ی نشست
      */
     public record ConnectionConfirmData(
-            @JsonProperty("ID") String id) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("ID") String ID) implements ApiResult {
     }
 
     /**
@@ -38,9 +46,9 @@ public final class ConnectionConfirmService {
      * @param token          توکن موقت دریافت‌شده از سرویس Connection/New
      * @param verifyCode     کد پیامک‌شده به کاربر
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی نشست در data().id()
+     * @return شناسه‌ی نشست در ID()
      */
-    public static ApiResult<ConnectionConfirmData> post(String token, String verifyCode, int timeoutSeconds) {
+    public static ConnectionConfirmData post(String token, String verifyCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("Token", token);
         body.put("VerifyCode", verifyCode);
@@ -53,9 +61,9 @@ public final class ConnectionConfirmService {
      *
      * @param token      توکن موقت دریافت‌شده از سرویس Connection/New
      * @param verifyCode کد پیامک‌شده به کاربر
-     * @return شناسه‌ی نشست در data().id()
+     * @return شناسه‌ی نشست در ID()
      */
-    public static ApiResult<ConnectionConfirmData> post(String token, String verifyCode) {
+    public static ConnectionConfirmData post(String token, String verifyCode) {
         return post(token, verifyCode, ZarinCallConfig.timeoutSeconds);
     }
 }

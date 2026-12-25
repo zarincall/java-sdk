@@ -26,12 +26,20 @@ public final class VoiceDownloadService {
     /**
      * نتیجه‌ی سرویس دریافت محتوای فایل صوتی
      *
-     * @param fileName       نام فایل صوتی
-     * @param fileByteBase64 محتوای فایل صوتی به‌صورت Base64
+     * @param R_Success      فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code         کد نتیجه‌ی سرویس
+     * @param R_Error        عنوان خطای سرویس
+     * @param R_Message      پیام سرویس یا دلیل خطا
+     * @param FileName       نام فایل صوتی
+     * @param FileByteBase64 محتوای فایل صوتی به‌صورت Base64
      */
     public record VoiceDownloadData(
-            @JsonProperty("FileName") String fileName,
-            @JsonProperty("FileByteBase64") String fileByteBase64) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("FileName") String FileName,
+            @JsonProperty("FileByteBase64") String FileByteBase64) implements ApiResult {
     }
 
     /**
@@ -39,9 +47,9 @@ public final class VoiceDownloadService {
      *
      * @param voiceId        شناسه‌ی فایل صوتی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return نام و محتوای فایل در data()
+     * @return نام فایل در FileName() و محتوای آن در FileByteBase64()
      */
-    public static ApiResult<VoiceDownloadData> post(String voiceId, int timeoutSeconds) {
+    public static VoiceDownloadData post(String voiceId, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("VoiceId", voiceId);
 
@@ -52,9 +60,9 @@ public final class VoiceDownloadService {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param voiceId شناسه‌ی فایل صوتی
-     * @return نام و محتوای فایل در data()
+     * @return نام فایل در FileName() و محتوای آن در FileByteBase64()
      */
-    public static ApiResult<VoiceDownloadData> post(String voiceId) {
+    public static VoiceDownloadData post(String voiceId) {
         return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

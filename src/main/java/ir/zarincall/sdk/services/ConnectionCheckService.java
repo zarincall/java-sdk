@@ -7,7 +7,7 @@
 
 package ir.zarincall.sdk.services;
 
-import ir.zarincall.sdk.ApiResult;
+import ir.zarincall.sdk.ApiStatus;
 import ir.zarincall.sdk.ZarinCallClient;
 import ir.zarincall.sdk.ZarinCallConfig;
 
@@ -25,18 +25,18 @@ public final class ConnectionCheckService {
      * بررسی در دسترس بودن سرور زرین کال
      *
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return متن پاسخ سرور در data()
+     * @return متن پاسخ سرور در R_Message()
      */
-    public static ApiResult<String> get(int timeoutSeconds) {
-        return ZarinCallClient.send("GET", URL, Map.of(), String.class, timeoutSeconds);
+    public static ApiStatus get(int timeoutSeconds) {
+        return ZarinCallClient.send("GET", URL, Map.of(), ApiStatus.class, timeoutSeconds);
     }
 
     /**
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
-     * @return متن پاسخ سرور در data()
+     * @return متن پاسخ سرور در R_Message()
      */
-    public static ApiResult<String> get() {
+    public static ApiStatus get() {
         return get(ZarinCallConfig.timeoutSeconds);
     }
 }

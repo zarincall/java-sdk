@@ -26,12 +26,20 @@ public final class VoiceTextToVoiceService {
     /**
      * نتیجه‌ی سرویس تبدیل متن به فایل صوتی
      *
-     * @param voiceId     شناسه‌ی فایل صوتی، وقتی saveDays بزرگ‌تر از صفر باشد
-     * @param voiceBase64 محتوای فایل صوتی به‌صورت Base64، وقتی saveDays صفر باشد
+     * @param R_Success   فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code      کد نتیجه‌ی سرویس
+     * @param R_Error     عنوان خطای سرویس
+     * @param R_Message   پیام سرویس یا دلیل خطا
+     * @param VoiceID     شناسه‌ی فایل صوتی، وقتی saveDays بزرگ‌تر از صفر باشد
+     * @param VoiceBase64 محتوای فایل صوتی به‌صورت Base64، وقتی saveDays صفر باشد
      */
     public record VoiceTextToVoiceData(
-            @JsonProperty("VoiceID") String voiceId,
-            @JsonProperty("VoiceBase64") String voiceBase64) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("VoiceID") String VoiceID,
+            @JsonProperty("VoiceBase64") String VoiceBase64) implements ApiResult {
     }
 
     /**
@@ -43,9 +51,9 @@ public final class VoiceTextToVoiceService {
      * @param saveDays       مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل
      * @param speechType     موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه یا محتوای فایل صوتی در data()
+     * @return شناسه‌ی فایل در VoiceID() یا محتوای آن در VoiceBase64()
      */
-    public static ApiResult<VoiceTextToVoiceData> post(
+    public static VoiceTextToVoiceData post(
             String title,
             int gender,
             String text,
@@ -70,9 +78,9 @@ public final class VoiceTextToVoiceService {
      * @param text       متن فایل صوتی
      * @param saveDays   مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل
      * @param speechType موتور تبدیل متن به صوت: هوش مصنوعی = 1، نسل قبل = 2
-     * @return شناسه یا محتوای فایل صوتی در data()
+     * @return شناسه‌ی فایل در VoiceID() یا محتوای آن در VoiceBase64()
      */
-    public static ApiResult<VoiceTextToVoiceData> post(
+    public static VoiceTextToVoiceData post(
             String title,
             int gender,
             String text,

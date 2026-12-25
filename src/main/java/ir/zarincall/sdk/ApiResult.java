@@ -8,50 +8,20 @@
 package ir.zarincall.sdk;
 
 /**
- * نتیجه‌ی یکسان همه‌ی فراخوانی‌های زرین کال
- *
- * @param <T>      نوع نتیجه‌ی سرویس
- * @param success  فقط وقتی true است که R_Success سرویس true باشد
- * @param code     مقدار R_Code سرویس
- * @param message  در حالت خطا هرگز null نیست
- * @param data     فیلدهای نتیجه‌ی سرویس؛ در حالت خطا خالی است
+ * فیلدهای وضعیت؛ با همان نام OpenAPI در پاسخ همه‌ی سرویس‌ها.
+ * نتیجه‌ی هر سرویس این چهار فیلد و کنار آن‌ها فیلدهای خودش را دارد.
  */
-public record ApiResult<T>(
-        boolean success,
-        int code,
-        String message,
-        T data) {
+public interface ApiResult {
 
-    /**
-     * ساخت خروجی خطا با همان ساختار پاسخ موفق
-     *
-     * @param <T>     نوع نتیجه‌ی سرویس
-     * @param message متن خطا
-     * @param code    کد خطا
-     * @return خروجی ناموفق با data خالی
-     */
-    public static <T> ApiResult<T> fail(String message, int code) {
-        return new ApiResult<>(false, code, message, null);
-    }
+    /** @return فقط وقتی true است که سرویس موفق بوده باشد */
+    boolean R_Success();
 
-    /**
-     * ساخت خروجی خطای اتصال یا پاسخ غیرقابل تبدیل
-     *
-     * @param <T>     نوع نتیجه‌ی سرویس
-     * @param message متن خطا
-     * @return خروجی ناموفق با کد صفر و data خالی
-     */
-    public static <T> ApiResult<T> fail(String message) {
-        return fail(message, 0);
-    }
+    /** @return کد نتیجه‌ی سرویس */
+    int R_Code();
 
-    /**
-     * نسخه‌ای از همین نتیجه با پیام متفاوت
-     *
-     * @param newMessage پیام جدید
-     * @return نتیجه‌ی جدید با همان success، code و data
-     */
-    public ApiResult<T> withMessage(String newMessage) {
-        return new ApiResult<>(success, code, newMessage, data);
-    }
+    /** @return عنوان خطای سرویس */
+    String R_Error();
+
+    /** @return پیام سرویس یا دلیل خطا */
+    String R_Message();
 }

@@ -27,10 +27,18 @@ public final class MessageSendSmartService {
     /**
      * نتیجه‌ی سرویس ارسال پیام صوتی هوشمند
      *
-     * @param msgIds شناسه‌های پیام صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param MsgIDs    شناسه‌های پیام صوتی
      */
     public record MessageSendSmartData(
-            @JsonProperty("MsgIDs") List<String> msgIds) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("MsgIDs") List<String> MsgIDs) implements ApiResult {
     }
 
     /**
@@ -72,9 +80,9 @@ public final class MessageSendSmartService {
      *
      * @param data           فهرست پیام‌ها؛ برای هر گیرنده یک عضو
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی پیام‌ها در data().msgIds()
+     * @return شناسه‌ی پیام‌ها در MsgIDs()
      */
-    public static ApiResult<MessageSendSmartData> post(List<SmartModel> data, int timeoutSeconds) {
+    public static MessageSendSmartData post(List<SmartModel> data, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("Data", data);
 
@@ -87,9 +95,9 @@ public final class MessageSendSmartService {
      * <p>این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
      *
      * @param data فهرست پیام‌ها؛ برای هر گیرنده یک عضو
-     * @return شناسه‌ی پیام‌ها در data().msgIds()
+     * @return شناسه‌ی پیام‌ها در MsgIDs()
      */
-    public static ApiResult<MessageSendSmartData> post(List<SmartModel> data) {
+    public static MessageSendSmartData post(List<SmartModel> data) {
         return post(data, ZarinCallConfig.timeoutSeconds);
     }
 }

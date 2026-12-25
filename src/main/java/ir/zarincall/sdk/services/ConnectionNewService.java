@@ -26,10 +26,18 @@ public final class ConnectionNewService {
     /**
      * نتیجه‌ی سرویس ایجاد نشست
      *
-     * @param token توکن موقت
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param Token     توکن موقت
      */
     public record ConnectionNewData(
-            @JsonProperty("Token") String token) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("Token") String Token) implements ApiResult {
     }
 
     /**
@@ -40,9 +48,9 @@ public final class ConnectionNewService {
      * @param mobile         شماره‌ی موبایل کاربر
      * @param description    شرح اتصال
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return توکن موقت در data().token()
+     * @return توکن موقت در Token()
      */
-    public static ApiResult<ConnectionNewData> post(
+    public static ConnectionNewData post(
             String businessId,
             String userId,
             String mobile,
@@ -64,9 +72,9 @@ public final class ConnectionNewService {
      * @param userId      شناسه‌ی کاربر
      * @param mobile      شماره‌ی موبایل کاربر
      * @param description شرح اتصال
-     * @return توکن موقت در data().token()
+     * @return توکن موقت در Token()
      */
-    public static ApiResult<ConnectionNewData> post(
+    public static ConnectionNewData post(
             String businessId,
             String userId,
             String mobile,

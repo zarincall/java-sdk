@@ -27,7 +27,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
-import java.util.List;
 import java.util.StringJoiner;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -43,11 +42,7 @@ public final class ZarinCallClient {
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
             .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
 
-    /** چهار فیلد وضعیت پاسخ؛ بقیه‌ی فیلدها نتیجه‌ی سرویس هستند */
-    private static final List<String> STATUS_FIELDS =
-            List.of("R_Success", "R_Code", "R_Error", "R_Message");
-
-    /** پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد */
+    /** پیام پیش‌فرض خطا پیش از دریافت پاسخ سرور */
     private static final String DEFAULT_MESSAGE = "درخواست ناموفق بود.";
 
     /** پیام کلیدی که قابل قرار گرفتن در هدر نیست؛ مقدار کلید در پیام نمی‌آید */
@@ -67,14 +62,14 @@ public final class ZarinCallClient {
      * @param method   متد HTTP
      * @param url      آدرس کامل و ثابت سرویس
      * @param input    ورودی سرویس؛ در POST بدنه‌ی JSON و در GET پارامترهای آدرس
-     * @param dataType نوع نتیجه‌ی سرویس (فیلدهای پاسخ به‌جز R_*)
+     * @param type     نوع نتیجه‌ی سرویس
      * @param timeout  مقدار Timeout به ثانیه
-     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
+     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی با چهار فیلد وضعیت
      */
-    public static <T> ApiResult<T> send(
-            String method, String url, Object input, Class<T> dataType, int timeout) {
+    public static <T extends ApiResult> T send(
+            String method, String url, Object input, Class<T> type, int timeout) {
         // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
-        ApiResult<T> result = ApiResult.fail(DEFAULT_MESSAGE);
+        T result = failure(type, DEFAULT_MESSAGE);
 
         try {
             // مقدار نامعتبر پیش از ارسال رد می‌شود تا درخواستی به سرور نرسد
@@ -107,47 +102,22 @@ public final class ZarinCallClient {
                 throw new HttpTimeoutException("پاسخ سرور در زمان تعیین‌شده نرسید.");
             }
 
-            // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
-            // JSON نامعتبر یا خارج از قالب → استثنا → catch
-            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+            // پاسخ سرور، با هر کد HTTP، همان‌طور که رسیده برگردانده می‌شود
+            // JSON نامعتبر یا بدون R_Success → استثنا → catch
+            // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود؛ متن آن در R_Message می‌آید
             String text = response.body().strip().replace("\"", "");
-            boolean isText = dataType == String.class && text.startsWith("ok");
-            JsonNode root = isText
-                    ? MAPPER.createObjectNode().put("R_Success", true)
-                    : MAPPER.readTree(response.body());
+            boolean isText = url.endsWith("/Connection/Check") && text.startsWith("ok");
+            JsonNode answer = isText ? status(true, text) : MAPPER.readTree(response.body());
 
-            if (root == null || !root.has("R_Success")) {
+            if (answer == null || !answer.path("R_Success").isBoolean()) {
                 throw new IllegalStateException("پاسخ سرور قالب استاندارد ندارد.");
             }
 
-            boolean success = root.path("R_Success").asBoolean(false);
-            int code = root.path("R_Code").asInt(0);
-            String message = root.path("R_Message").asText("");
-
-            // اگر پیام خالی بود، متن خطای سرویس جای آن می‌نشیند
-            if (message.isBlank()) {
-                message = root.path("R_Error").asText("");
-            }
-
-            // کاربر هرگز نباید خطای بی‌پیام ببیند
-            if (message.isBlank()) {
-                message = success ? null : DEFAULT_MESSAGE;
-            }
-
-            // هر فیلدی به‌جز چهار فیلد وضعیت، نتیجه‌ی سرویس است
-            ObjectNode fields = ((ObjectNode) root).remove(STATUS_FIELDS);
-            T data = success && !fields.isEmpty()
-                    ? MAPPER.treeToValue(fields, dataType)
-                    : null;
-            if (isText) {
-                data = dataType.cast(text);
-            }
-
             // پر کردن result — آخرین دستور داخل try
-            result = new ApiResult<>(success, code, message, data);
+            result = MAPPER.treeToValue(answer, type);
 
         } catch (Exception e) {
-            // ۳) هر خطایی (اتصال، Timeout، قطع شدن، JSON نامعتبر) — فقط message پر می‌شود
+            // ۳) هر خطایی (اتصال، Timeout، قطع شدن، JSON نامعتبر) — فقط R_Message پر می‌شود
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
@@ -155,7 +125,7 @@ public final class ZarinCallClient {
             // خطای ارتباط داخل ExecutionException می‌آید
             Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
             String error = cause.getMessage();
-            result = result.withMessage(
+            result = failure(type,
                     error == null || error.isBlank() ? cause.getClass().getSimpleName() : error);
         }
 
@@ -169,12 +139,22 @@ public final class ZarinCallClient {
      * @param <T>      نوع نتیجه‌ی سرویس
      * @param url      آدرس کامل و ثابت سرویس
      * @param body     بدنه‌ی درخواست
-     * @param dataType نوع نتیجه‌ی سرویس (فیلدهای پاسخ به‌جز R_*)
+     * @param type     نوع نتیجه‌ی سرویس
      * @param timeout  مقدار Timeout به ثانیه
-     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
+     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی با چهار فیلد وضعیت
      */
-    public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType, int timeout) {
-        return send("POST", url, body, dataType, timeout);
+    public static <T extends ApiResult> T send(String url, Object body, Class<T> type, int timeout) {
+        return send("POST", url, body, type, timeout);
+    }
+
+    /** خروجی خطا با همان نوع نتیجه‌ی سرویس؛ فقط R_Message مقدار دارد */
+    private static <T extends ApiResult> T failure(Class<T> type, String message) {
+        return MAPPER.convertValue(status(false, message), type);
+    }
+
+    /** فیلدهای وضعیت برای حالتی که سرور پاسخ JSON نداده است */
+    private static ObjectNode status(boolean success, String message) {
+        return MAPPER.createObjectNode().put("R_Success", success).put("R_Message", message);
     }
 
     /** تبدیل ورودی GET به query string؛ پارامتر بدون مقدار ارسال نمی‌شود */

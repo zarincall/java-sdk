@@ -23,10 +23,18 @@ public final class UserSignUpService {
     /**
      * نتیجه‌ی سرویس ثبت‌نام کاربر
      *
-     * @param id شناسه‌ی کاربر
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param ID        شناسه‌ی کاربر
      */
     public record UserSignUpData(
-            @JsonProperty("ID") String id) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("ID") String ID) implements ApiResult {
     }
 
     /**
@@ -55,9 +63,9 @@ public final class UserSignUpService {
      *
      * @param request        ورودی سرویس
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی کاربر در data().id()
+     * @return شناسه‌ی کاربر در ID()
      */
-    public static ApiResult<UserSignUpData> post(UserSignUpRequest request, int timeoutSeconds) {
+    public static UserSignUpData post(UserSignUpRequest request, int timeoutSeconds) {
         return ZarinCallClient.send(URL, request, UserSignUpData.class, timeoutSeconds);
     }
 
@@ -65,9 +73,9 @@ public final class UserSignUpService {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param request ورودی سرویس
-     * @return شناسه‌ی کاربر در data().id()
+     * @return شناسه‌ی کاربر در ID()
      */
-    public static ApiResult<UserSignUpData> post(UserSignUpRequest request) {
+    public static UserSignUpData post(UserSignUpRequest request) {
         return post(request, ZarinCallConfig.timeoutSeconds);
     }
 }

@@ -25,28 +25,36 @@ public final class UserGetPulseService {
     /**
      * نتیجه‌ی سرویس دریافت مانده‌ی اعتبار
      *
-     * @param pulse مانده‌ی اعتبار بر حسب پالس
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param Pulse     مانده‌ی اعتبار بر حسب پالس
      */
     public record UserGetPulseData(
-            @JsonProperty("Pulse") int pulse) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("Pulse") int Pulse) implements ApiResult {
     }
 
     /**
      * مانده‌ی اعتبار حساب بر حسب پالس
      *
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return مانده‌ی اعتبار در data().pulse()
+     * @return مانده‌ی اعتبار در Pulse()
      */
-    public static ApiResult<UserGetPulseData> post(int timeoutSeconds) {
+    public static UserGetPulseData post(int timeoutSeconds) {
         return ZarinCallClient.send(URL, Map.of(), UserGetPulseData.class, timeoutSeconds);
     }
 
     /**
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
-     * @return مانده‌ی اعتبار در data().pulse()
+     * @return مانده‌ی اعتبار در Pulse()
      */
-    public static ApiResult<UserGetPulseData> post() {
+    public static UserGetPulseData post() {
         return post(ZarinCallConfig.timeoutSeconds);
     }
 }

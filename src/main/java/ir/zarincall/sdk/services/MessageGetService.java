@@ -26,45 +26,53 @@ public final class MessageGetService {
     /**
      * نتیجه‌ی سرویس دریافت اطلاعات پیام صوتی
      *
-     * @param data اطلاعات پیام صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param Data      اطلاعات پیام صوتی
      */
     public record MessageGetData(
-            @JsonProperty("Data") MessageDataModel data) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("Data") MessageDataModel Data) implements ApiResult {
     }
 
     /**
      * اطلاعات یک پیام صوتی
      *
-     * @param msgId             شناسه‌ی پیام صوتی
-     * @param voiceId           شناسه‌ی فایل صوتی
-     * @param title             عنوان پیام صوتی یا کمپین
-     * @param addDate           تاریخ ثبت (میلادی)
-     * @param addDateFarsi      تاریخ ثبت (شمسی)
-     * @param scheduleDate      تاریخ تنظیم‌شده برای ارسال (میلادی)
-     * @param scheduleDateFarsi تاریخ تنظیم‌شده برای ارسال (شمسی)
-     * @param recCount          تعداد درخواست
-     * @param sendStatus        وضعیت ارسال: 0، 1، 2، 3، 4، 5، 6 یا 8
-     * @param sendDate          تاریخ انجام ارسال (میلادی)
-     * @param sendDateFarsi     تاریخ انجام ارسال (شمسی)
-     * @param recSuccess        تعداد ارسال موفق
-     * @param recFailed         تعداد ارسال ناموفق
-     * @param sendDes           شرح ارسال
+     * @param MsgID             شناسه‌ی پیام صوتی
+     * @param VoiceID           شناسه‌ی فایل صوتی
+     * @param Title             عنوان پیام صوتی یا کمپین
+     * @param AddDate           تاریخ ثبت (میلادی)
+     * @param AddDateFarsi      تاریخ ثبت (شمسی)
+     * @param ScheduleDate      تاریخ تنظیم‌شده برای ارسال (میلادی)
+     * @param ScheduleDateFarsi تاریخ تنظیم‌شده برای ارسال (شمسی)
+     * @param RecCount          تعداد درخواست
+     * @param SendStatus        وضعیت ارسال: 0، 1، 2، 3، 4، 5، 6 یا 8
+     * @param SendDate          تاریخ انجام ارسال (میلادی)
+     * @param SendDateFarsi     تاریخ انجام ارسال (شمسی)
+     * @param RecSuccess        تعداد ارسال موفق
+     * @param RecFailed         تعداد ارسال ناموفق
+     * @param SendDes           شرح ارسال
      */
     public record MessageDataModel(
-            @JsonProperty("MsgID") String msgId,
-            @JsonProperty("VoiceID") String voiceId,
-            @JsonProperty("Title") String title,
-            @JsonProperty("AddDate") String addDate,
-            @JsonProperty("AddDateFarsi") String addDateFarsi,
-            @JsonProperty("ScheduleDate") String scheduleDate,
-            @JsonProperty("ScheduleDateFarsi") String scheduleDateFarsi,
-            @JsonProperty("RecCount") int recCount,
-            @JsonProperty("SendStatus") int sendStatus,
-            @JsonProperty("SendDate") String sendDate,
-            @JsonProperty("SendDateFarsi") String sendDateFarsi,
-            @JsonProperty("RecSuccess") int recSuccess,
-            @JsonProperty("RecFailed") int recFailed,
-            @JsonProperty("SendDes") String sendDes) {
+            @JsonProperty("MsgID") String MsgID,
+            @JsonProperty("VoiceID") String VoiceID,
+            @JsonProperty("Title") String Title,
+            @JsonProperty("AddDate") String AddDate,
+            @JsonProperty("AddDateFarsi") String AddDateFarsi,
+            @JsonProperty("ScheduleDate") String ScheduleDate,
+            @JsonProperty("ScheduleDateFarsi") String ScheduleDateFarsi,
+            @JsonProperty("RecCount") int RecCount,
+            @JsonProperty("SendStatus") int SendStatus,
+            @JsonProperty("SendDate") String SendDate,
+            @JsonProperty("SendDateFarsi") String SendDateFarsi,
+            @JsonProperty("RecSuccess") int RecSuccess,
+            @JsonProperty("RecFailed") int RecFailed,
+            @JsonProperty("SendDes") String SendDes) {
     }
 
     /**
@@ -72,9 +80,9 @@ public final class MessageGetService {
      *
      * @param msgId          شناسه‌ی پیام صوتی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return اطلاعات پیام در data().data()
+     * @return اطلاعات پیام در Data()
      */
-    public static ApiResult<MessageGetData> post(String msgId, int timeoutSeconds) {
+    public static MessageGetData post(String msgId, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("MsgID", msgId);
 
@@ -85,9 +93,9 @@ public final class MessageGetService {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param msgId شناسه‌ی پیام صوتی
-     * @return اطلاعات پیام در data().data()
+     * @return اطلاعات پیام در Data()
      */
-    public static ApiResult<MessageGetData> post(String msgId) {
+    public static MessageGetData post(String msgId) {
         return post(msgId, ZarinCallConfig.timeoutSeconds);
     }
 }

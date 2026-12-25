@@ -7,7 +7,7 @@
 
 package ir.zarincall.sdk.services;
 
-import ir.zarincall.sdk.ApiResult;
+import ir.zarincall.sdk.ApiStatus;
 import ir.zarincall.sdk.ZarinCallClient;
 import ir.zarincall.sdk.ZarinCallConfig;
 
@@ -29,13 +29,13 @@ public final class VoiceDeleteService {
      *
      * @param voiceId        شناسه‌ی فایل صوتی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return حذف شدن فایل در success()
+     * @return حذف شدن فایل در R_Success()
      */
-    public static ApiResult<Void> post(String voiceId, int timeoutSeconds) {
+    public static ApiStatus post(String voiceId, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("VoiceID", voiceId);
 
-        return ZarinCallClient.send(URL, body, Void.class, timeoutSeconds);
+        return ZarinCallClient.send(URL, body, ApiStatus.class, timeoutSeconds);
     }
 
     /**
@@ -44,9 +44,9 @@ public final class VoiceDeleteService {
      * <p>این سرویس داده را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
      *
      * @param voiceId شناسه‌ی فایل صوتی
-     * @return حذف شدن فایل در success()
+     * @return حذف شدن فایل در R_Success()
      */
-    public static ApiResult<Void> post(String voiceId) {
+    public static ApiStatus post(String voiceId) {
         return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

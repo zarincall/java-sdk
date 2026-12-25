@@ -7,7 +7,7 @@
 
 package ir.zarincall.sdk.services;
 
-import ir.zarincall.sdk.ApiResult;
+import ir.zarincall.sdk.ApiStatus;
 import ir.zarincall.sdk.ZarinCallClient;
 import ir.zarincall.sdk.ZarinCallConfig;
 
@@ -31,9 +31,9 @@ public final class UserTransferPulseService {
      * @param pulseAmount    مقدار پالس برای انتقال
      * @param description    شرح انتقال
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return انجام شدن انتقال در success()
+     * @return انجام شدن انتقال در R_Success()
      */
-    public static ApiResult<Void> post(
+    public static ApiStatus post(
             String userId,
             int pulseAmount,
             String description,
@@ -43,7 +43,7 @@ public final class UserTransferPulseService {
         body.put("PulseAmount", pulseAmount);
         body.put("Description", description);
 
-        return ZarinCallClient.send(URL, body, Void.class, timeoutSeconds);
+        return ZarinCallClient.send(URL, body, ApiStatus.class, timeoutSeconds);
     }
 
     /**
@@ -54,9 +54,9 @@ public final class UserTransferPulseService {
      * @param userId      شناسه‌ی کاربر گیرنده‌ی اعتبار
      * @param pulseAmount مقدار پالس برای انتقال
      * @param description شرح انتقال
-     * @return انجام شدن انتقال در success()
+     * @return انجام شدن انتقال در R_Success()
      */
-    public static ApiResult<Void> post(String userId, int pulseAmount, String description) {
+    public static ApiStatus post(String userId, int pulseAmount, String description) {
         return post(userId, pulseAmount, description, ZarinCallConfig.timeoutSeconds);
     }
 }

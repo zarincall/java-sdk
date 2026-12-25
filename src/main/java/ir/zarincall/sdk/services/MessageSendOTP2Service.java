@@ -26,10 +26,18 @@ public final class MessageSendOTP2Service {
     /**
      * نتیجه‌ی سرویس ارسال کد تایید با پیش‌اعلان (OTP2)
      *
-     * @param msgId شناسه‌ی پیام صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param MsgID     شناسه‌ی پیام صوتی
      */
     public record MessageSendOTP2Data(
-            @JsonProperty("MsgID") String msgId) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("MsgID") String MsgID) implements ApiResult {
     }
 
     /**
@@ -41,9 +49,9 @@ public final class MessageSendOTP2Service {
      * @param code           کد تاییدی که برای گیرنده خوانده می‌شود
      * @param number         شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendOTP2Data> post(
+    public static MessageSendOTP2Data post(
             String voiceId,
             String code,
             String number,
@@ -64,9 +72,9 @@ public final class MessageSendOTP2Service {
      * @param voiceId شناسه‌ی فایل صوتی پیش‌اعلان
      * @param code    کد تاییدی که برای گیرنده خوانده می‌شود
      * @param number  شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendOTP2Data> post(String voiceId, String code, String number) {
+    public static MessageSendOTP2Data post(String voiceId, String code, String number) {
         return post(voiceId, code, number, ZarinCallConfig.timeoutSeconds);
     }
 }

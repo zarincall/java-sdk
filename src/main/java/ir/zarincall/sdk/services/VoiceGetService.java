@@ -26,35 +26,43 @@ public final class VoiceGetService {
     /**
      * نتیجه‌ی سرویس دریافت مشخصات فایل صوتی
      *
-     * @param data مشخصات فایل صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param Data      مشخصات فایل صوتی
      */
     public record VoiceGetData(
-            @JsonProperty("Data") VoiceDataModel data) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("Data") VoiceDataModel Data) implements ApiResult {
     }
 
     /**
      * مشخصات یک فایل صوتی
      *
-     * @param voiceId       شناسه‌ی فایل صوتی
-     * @param addDate       تاریخ درج (میلادی)
-     * @param addDateFarsi  تاریخ درج (شمسی)
-     * @param title         عنوان فایل صوتی
-     * @param duration      مدت فایل صوتی به ثانیه
-     * @param voiceStatus   وضعیت فایل صوتی: 0، 2 یا 3
-     * @param mediaTypeName نوع محتوای فایل
-     * @param dataSize      حجم فایل به بایت
-     * @param storeForEver  وضعیت ذخیره‌ی بلندمدت
+     * @param VoiceID       شناسه‌ی فایل صوتی
+     * @param AddDate       تاریخ درج (میلادی)
+     * @param AddDateFarsi  تاریخ درج (شمسی)
+     * @param Title         عنوان فایل صوتی
+     * @param Duration      مدت فایل صوتی به ثانیه
+     * @param VoiceStatus   وضعیت فایل صوتی: 0، 2 یا 3
+     * @param MediaTypeName نوع محتوای فایل
+     * @param DataSize      حجم فایل به بایت
+     * @param StoreForEver  وضعیت ذخیره‌ی بلندمدت
      */
     public record VoiceDataModel(
-            @JsonProperty("VoiceID") String voiceId,
-            @JsonProperty("AddDate") String addDate,
-            @JsonProperty("AddDateFarsi") String addDateFarsi,
-            @JsonProperty("Title") String title,
-            @JsonProperty("Duration") int duration,
-            @JsonProperty("VoiceStatus") int voiceStatus,
-            @JsonProperty("MediaTypeName") String mediaTypeName,
-            @JsonProperty("DataSize") long dataSize,
-            @JsonProperty("StoreForEver") boolean storeForEver) {
+            @JsonProperty("VoiceID") String VoiceID,
+            @JsonProperty("AddDate") String AddDate,
+            @JsonProperty("AddDateFarsi") String AddDateFarsi,
+            @JsonProperty("Title") String Title,
+            @JsonProperty("Duration") int Duration,
+            @JsonProperty("VoiceStatus") int VoiceStatus,
+            @JsonProperty("MediaTypeName") String MediaTypeName,
+            @JsonProperty("DataSize") long DataSize,
+            @JsonProperty("StoreForEver") boolean StoreForEver) {
     }
 
     /**
@@ -62,9 +70,9 @@ public final class VoiceGetService {
      *
      * @param voiceId        شناسه‌ی فایل صوتی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return مشخصات فایل در data().data()
+     * @return مشخصات فایل در Data()
      */
-    public static ApiResult<VoiceGetData> post(String voiceId, int timeoutSeconds) {
+    public static VoiceGetData post(String voiceId, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("VoiceID", voiceId);
 
@@ -75,9 +83,9 @@ public final class VoiceGetService {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param voiceId شناسه‌ی فایل صوتی
-     * @return مشخصات فایل در data().data()
+     * @return مشخصات فایل در Data()
      */
-    public static ApiResult<VoiceGetData> post(String voiceId) {
+    public static VoiceGetData post(String voiceId) {
         return post(voiceId, ZarinCallConfig.timeoutSeconds);
     }
 }

@@ -26,10 +26,18 @@ public final class VoiceListService {
     /**
      * نتیجه‌ی سرویس فهرست فایل‌های صوتی
      *
-     * @param dataList فهرست فایل‌های صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param DataList  فهرست فایل‌های صوتی
      */
     public record VoiceListData(
-            @JsonProperty("DataList") List<VoiceDataModel> dataList) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("DataList") List<VoiceDataModel> DataList) implements ApiResult {
     }
 
     /**
@@ -72,9 +80,9 @@ public final class VoiceListService {
      *
      * @param request        ورودی سرویس
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return فهرست فایل‌ها در data().dataList()
+     * @return فهرست فایل‌ها در DataList()
      */
-    public static ApiResult<VoiceListData> post(VoiceListRequest request, int timeoutSeconds) {
+    public static VoiceListData post(VoiceListRequest request, int timeoutSeconds) {
         return ZarinCallClient.send(URL, request, VoiceListData.class, timeoutSeconds);
     }
 
@@ -82,18 +90,18 @@ public final class VoiceListService {
      * نسخه‌ی کوتاه با مقدار Timeout سراسری
      *
      * @param request ورودی سرویس
-     * @return فهرست فایل‌ها در data().dataList()
+     * @return فهرست فایل‌ها در DataList()
      */
-    public static ApiResult<VoiceListData> post(VoiceListRequest request) {
+    public static VoiceListData post(VoiceListRequest request) {
         return post(request, ZarinCallConfig.timeoutSeconds);
     }
 
     /**
      * صفحه‌ی اول فهرست، بدون فیلتر و با مقدار Timeout سراسری
      *
-     * @return فهرست فایل‌ها در data().dataList()
+     * @return فهرست فایل‌ها در DataList()
      */
-    public static ApiResult<VoiceListData> post() {
+    public static VoiceListData post() {
         return post(new VoiceListRequest(1, 100));
     }
 }

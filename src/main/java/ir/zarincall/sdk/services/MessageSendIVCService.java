@@ -27,10 +27,18 @@ public final class MessageSendIVCService {
     /**
      * نتیجه‌ی سرویس ارسال پیام صوتی تعاملی
      *
-     * @param msgId شناسه‌ی پیام صوتی
+     * @param R_Success فقط وقتی true است که سرویس موفق بوده باشد
+     * @param R_Code    کد نتیجه‌ی سرویس
+     * @param R_Error   عنوان خطای سرویس
+     * @param R_Message پیام سرویس یا دلیل خطا
+     * @param MsgID     شناسه‌ی پیام صوتی
      */
     public record MessageSendIVCData(
-            @JsonProperty("MsgID") String msgId) {
+            @JsonProperty("R_Success") boolean R_Success,
+            @JsonProperty("R_Code") int R_Code,
+            @JsonProperty("R_Error") String R_Error,
+            @JsonProperty("R_Message") String R_Message,
+            @JsonProperty("MsgID") String MsgID) implements ApiResult {
     }
 
     /**
@@ -43,9 +51,9 @@ public final class MessageSendIVCService {
      * @param digit          عدد تعاملی که مخاطب شماره‌گیری می‌کند
      * @param sms            متن پیامک تعاملی
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendIVCData> post(
+    public static MessageSendIVCData post(
             String voiceId,
             List<String> numbers,
             int digit,
@@ -69,9 +77,9 @@ public final class MessageSendIVCService {
      * @param numbers فهرست شماره‌ی گیرندگان با صفر ابتدایی
      * @param digit   عدد تعاملی که مخاطب شماره‌گیری می‌کند
      * @param sms     متن پیامک تعاملی
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendIVCData> post(
+    public static MessageSendIVCData post(
             String voiceId,
             List<String> numbers,
             int digit,
@@ -89,9 +97,9 @@ public final class MessageSendIVCService {
      * @param digit عدد تعاملی
      * @param sms متن پیامک
      * @param timeoutSeconds مقدار Timeout به ثانیه
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendIVCData> get(String voiceId, String numbers, int digit, String sms, int timeoutSeconds) {
+    public static MessageSendIVCData get(String voiceId, String numbers, int digit, String sms, int timeoutSeconds) {
         Map<String, Object> query = new LinkedHashMap<>();
         query.put("apikey", ZarinCallConfig.token);
         query.put("voiceId", voiceId);
@@ -109,9 +117,9 @@ public final class MessageSendIVCService {
      * @param numbers شماره‌ی گیرنده با صفر ابتدایی
      * @param digit عدد تعاملی
      * @param sms متن پیامک
-     * @return شناسه‌ی پیام در data().msgId()
+     * @return شناسه‌ی پیام در MsgID()
      */
-    public static ApiResult<MessageSendIVCData> get(String voiceId, String numbers, int digit, String sms) {
+    public static MessageSendIVCData get(String voiceId, String numbers, int digit, String sms) {
         return get(voiceId, numbers, digit, sms, ZarinCallConfig.timeoutSeconds);
     }
 }

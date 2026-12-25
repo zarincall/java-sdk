@@ -54,7 +54,7 @@ mvn install
 <dependency>
     <groupId>ir.zarincall</groupId>
     <artifactId>zarincall-sdk</artifactId>
-    <version>1.1.0</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
@@ -90,13 +90,14 @@ export ZARINCALL_TOKEN="YOUR_API_TOKEN"
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTPService;
+import java.util.Objects;
 
 var result = MessageSendOTPService.post("482615", "09120000000");
 
-if (result.success())
-    System.out.println("تماس ثبت شد. شناسه‌ی پیام: " + result.data().msgId());
+if (result.R_Success())
+    System.out.println("تماس ثبت شد. شناسه‌ی پیام: " + result.MsgID());
 else
-    System.out.println("خطا: " + result.message());
+    System.out.println("خطا: " + Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
@@ -122,8 +123,8 @@ ZarinCallConfig.sslVerify = true;
 احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید را در پنل [https://my.zarincall.ir](https://my.zarincall.ir) از منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 
 - کافی است `ZarinCallConfig.token` یا متغیر محیطی `ZARINCALL_TOKEN` را تنظیم کنید. SDK کلید را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ متد سرویسی پارامتر کلید ندارد.
-- کلید نامعتبر یا تنظیم‌نشده با `success() == false` و `code() == 403` برمی‌گردد (بخش ۹).
-- فاصله و خط جدید ابتدا و انتهای کلید خودکار حذف می‌شود. کلیدی که نویسه‌ی غیرمجاز داشته باشد ارسال نمی‌شود و راهنمای اصلاح آن در <code dir="ltr">message()</code> می‌آید؛ مقدار کلید در این پیام نیست.
+- کلید نامعتبر یا تنظیم‌نشده با `R_Success() == false` و `R_Code() == 403` برمی‌گردد (بخش ۹).
+- فاصله و خط جدید ابتدا و انتهای کلید خودکار حذف می‌شود. کلیدی که نویسه‌ی غیرمجاز داشته باشد ارسال نمی‌شود و راهنمای اصلاح آن در <code dir="ltr">R_Message()</code> می‌آید؛ مقدار کلید در این پیام نیست.
 - محدودیت IP هر کلید از همان پنل قابل تنظیم است.
 - کلید فقط سمت سرور نگه‌داری می‌شود و نباید در برنامه‌ای قرار بگیرد که به دست کاربر نهایی می‌رسد.
 
@@ -139,7 +140,7 @@ var result = ir.zarincall.sdk.services.MessageSendOTPService.post("482615", "091
 
 <div dir="rtl">
 
-با پایان این زمان، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `success() == false` و متن خطا در <code dir="ltr">message()</code> است و هیچ استثنایی پرتاب نمی‌شود.
+با پایان این زمان، خروجی همان ساختار با `R_Success() == false` و متن خطا در <code dir="ltr">R_Message()</code> است و هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -153,16 +154,18 @@ var result = ir.zarincall.sdk.services.MessageSendOTPService.post("482615", "091
 
 ## ۴. قرارداد خروجی
 
-خروجی همه‌ی سرویس‌ها یک شیء <code dir="ltr">ApiResult&lt;T&gt;</code> با چهار عضو است:
+خروجی هر سرویس همان پاسخ وب‌سرویس زرین کال است، با همان ساختار و همان نام فیلدها در OpenAPI. چهار فیلد وضعیت در همه‌ی سرویس‌ها وجود دارد:
 
-| عضو | نوع | توضیح |
+| فیلد | نوع | توضیح |
 |---|---|---|
-| <code dir="ltr">success()</code> | `boolean` | فقط در صورت موفق بودن سرویس `true` است |
-| <code dir="ltr">code()</code> | `int` | کد نتیجه‌ی سرویس |
-| <code dir="ltr">message()</code> | `String` | پیام سرویس؛ در حالت خطا هرگز خالی نیست |
-| <code dir="ltr">data()</code> | `T` | نتیجه‌ی سرویس؛ در حالت خطا `null` است |
+| `R_Success` | `boolean` | فقط در صورت موفق بودن درخواست `true` است |
+| `R_Code` | `int` | کد نتیجه‌ی سرویس |
+| `R_Error` | `String` | عنوان خطای سرویس |
+| `R_Message` | `String` | پیام سرویس یا دلیل خطا |
 
-> همیشه اول <code dir="ltr">success()</code> را بررسی کنید، سپس در صورت `null` نبودن <code dir="ltr">data()</code>، مقدار آن را بخوانید.
+فیلدهای نتیجه‌ی هر سرویس، مثل `MsgID` یا `Pulse`، کنار همین چهار فیلد می‌آیند. هر فیلد با متد هم‌نام خود خوانده می‌شود؛ مثل <code dir="ltr">result.MsgID()</code>. نوع خروجی هر سرویس یک `record` است که `ApiResult` را پیاده می‌کند؛ سرویس بدون فیلد نتیجه `ApiStatus` را برمی‌گرداند.
+
+> **همیشه اول <code dir="ltr">R_Success()</code> را بررسی کنید، سپس فیلدهای نتیجه را بخوانید.**
 
 الگوی استاندارد مدیریت خطا:
 
@@ -170,21 +173,21 @@ var result = ir.zarincall.sdk.services.MessageSendOTPService.post("482615", "091
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
+import java.util.Objects;
 
 var result = UserGetPulseService.post();
 
-if (!result.success()) {
-    System.out.println("خطا " + result.code() + ": " + result.message());
+if (!result.R_Success()) {
+    System.out.println("خطا " + result.R_Code() + ": " + Objects.toString(result.R_Message(), result.R_Error()));
     return;
 }
 
-if (result.data() != null)
-    System.out.println("مانده‌ی اعتبار: " + result.data().pulse());
+System.out.println("مانده‌ی اعتبار: " + result.Pulse());
 ```
 
 <div dir="rtl">
 
-هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر استثنایی رخ داده باشد، متن آن در <code dir="ltr">message()</code> است.
+هیچ متدی استثنا پرتاب نمی‌کند و به `try/catch` نیازی نیست. اگر پاسخی از سرور نرسد یا قابل خواندن نباشد، همین چهار فیلد با `R_Success = false`، `R_Code = 0` و متن خطا در `R_Message` برمی‌گردند.
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
@@ -233,26 +236,31 @@ if (result.data() != null)
 
 ```java
 import ir.zarincall.sdk.services.ConnectionNewService;
+import java.util.Objects;
 
 var result = ConnectionNewService.post(
     "94d26e0b-b7c1-4f83-8a59-f0137bc68e2d",
     "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54",
     "09120000000", "اتصال نرم‌افزار فروش");
 
-if (result.success())
-    System.out.println(result.data().token());
+if (result.R_Success())
+    System.out.println(result.Token());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Token": "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284"
 }
 ```
@@ -274,25 +282,30 @@ else
 
 ```java
 import ir.zarincall.sdk.services.ConnectionConfirmService;
+import java.util.Objects;
 
 var result = ConnectionConfirmService.post(
     "5B8E10D7-42FA-4C39-B6A5-7D93E1F0C284",
     "574026");
 
-if (result.success())
-    System.out.println(result.data().id());
+if (result.R_Success())
+    System.out.println(result.ID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "c07f1a96-8d32-4e5b-b148-5a6e93d7204f"
 }
 ```
@@ -313,20 +326,36 @@ else
 
 ```java
 import ir.zarincall.sdk.services.ConnectionIsValidService;
+import java.util.Objects;
 
 var result = ConnectionIsValidService.post("c07f1a96-8d32-4e5b-b148-5a6e93d7204f");
 
-if (result.success())
+if (result.R_Success())
     System.out.println("نشست معتبر است.");
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+نمونه‌ی خروجی:
 
-> **نکته:** معتبر بودن نشست با <code dir="ltr">success()</code> مشخص می‌شود.
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از <code dir="ltr">R_Success()</code> بخوانید.
+
+> **نکته:** معتبر بودن نشست با <code dir="ltr">R_Success()</code> مشخص می‌شود.
 
 ### پایان نشست — Connection/Terminate
 
@@ -341,20 +370,36 @@ else
 
 ```java
 import ir.zarincall.sdk.services.ConnectionTerminateService;
+import java.util.Objects;
 
 var result = ConnectionTerminateService.post(
     "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54",
     "c07f1a96-8d32-4e5b-b148-5a6e93d7204f");
 
-if (result.success())
+if (result.R_Success())
     System.out.println("نشست خاتمه یافت.");
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از <code dir="ltr">R_Success()</code> بخوانید.
 
 ### بررسی اتصال — Connection/Check
 
@@ -366,18 +411,19 @@ else
 
 ```java
 import ir.zarincall.sdk.services.ConnectionCheckService;
+import java.util.Objects;
 
 var result = ConnectionCheckService.get();
 
-if (result.success())
-    System.out.println(result.data());
+if (result.R_Success())
+    System.out.println(result.R_Message());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data` یک متن است که با `ok` شروع می‌شود: `ok-639337525814345107`
+پاسخ سرور فقط یک متن است که با `ok` شروع می‌شود و SDK آن را در `R_Message` می‌گذارد؛ مثل `ok-639337525814345107`.
 
 > **نکته:** این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد.
 
@@ -394,23 +440,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageSendService;
+import java.util.Objects;
 
 var result = MessageSendService.get("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000");
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -433,26 +484,30 @@ else
 ```java
 import ir.zarincall.sdk.services.MessageSendService;
 
-import java.util.List;
+import java.util.*;
 
 var result = MessageSendService.post(
     "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     List.of("09120000000", "02100000000"));
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -476,23 +531,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageSendIVCService;
+import java.util.Objects;
 
 var result = MessageSendIVCService.get("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92", "09120000000", 2, "درخواست شما ثبت شد.");
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -517,26 +577,30 @@ else
 ```java
 import ir.zarincall.sdk.services.MessageSendIVCService;
 
-import java.util.List;
+import java.util.*;
 
 var result = MessageSendIVCService.post(
     "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     List.of("09120000000"), 5, "از همراهی شما سپاسگزاریم.");
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -569,26 +633,30 @@ else
 ```java
 import ir.zarincall.sdk.services.MessageSendSmartService;
 import ir.zarincall.sdk.services.MessageSendSmartService.SmartModel;
-import java.util.List;
+import java.util.*;
 
 var result = MessageSendSmartService.post(List.of(
     new SmartModel("نوبت شما فردا ساعت ده صبح است.", "09120000000", 2, 1, 5),
     new SmartModel("سفارش شما آماده‌ی تحویل است.", "02100000000", 2, 1, 5)));
 
-if (result.success())
-    System.out.println(result.data().msgIds());
+if (result.R_Success())
+    System.out.println(result.MsgIDs());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgIDs": [
     "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
     "D95B0F62-18E4-47AC-93D0-6B7F2CA8E513"
@@ -613,23 +681,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTPService;
+import java.util.Objects;
 
 var result = MessageSendOTPService.post("482615", "09120000000");
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -652,25 +725,30 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageSendOTP2Service;
+import java.util.Objects;
 
 var result = MessageSendOTP2Service.post(
     "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     "482615", "09120000000");
 
-if (result.success())
-    System.out.println(result.data().msgId());
+if (result.R_Success())
+    System.out.println(result.MsgID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C"
 }
 ```
@@ -691,18 +769,34 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageDeleteService;
+import java.util.Objects;
 
 var result = MessageDeleteService.post("A41D7E30-5C96-4B28-8F17-2E90B6D4735C");
 
-if (result.success())
+if (result.R_Success())
     System.out.println("پیام حذف شد.");
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از <code dir="ltr">R_Success()</code> بخوانید.
 
 > **نکته:** این سرویس پیام را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -718,24 +812,29 @@ else
 
 ```java
 import ir.zarincall.sdk.services.MessageGetService;
+import java.util.Objects;
 
 var result = MessageGetService.post("A41D7E30-5C96-4B28-8F17-2E90B6D4735C");
 
-if (result.success())
-    System.out.println("موفق: " + result.data().data().recSuccess()
-        + "، ناموفق: " + result.data().data().recFailed());
+if (result.R_Success())
+    System.out.println("موفق: " + result.Data().RecSuccess()
+        + "، ناموفق: " + result.Data().RecFailed());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "MsgID": "A41D7E30-5C96-4B28-8F17-2E90B6D4735C",
     "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
@@ -757,7 +856,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** اطلاعات پیام داخل <code dir="ltr">result.data().data()</code> است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
+> **نکته:** اطلاعات پیام داخل <code dir="ltr">result.Data()</code> است. `SendStatus` عدد صحیح و یکی از مقدارهای `0`، `1`، `2`، `3`، `4`، `5`، `6` و `8` است.
 
 ### دریافت مانده‌ی اعتبار — User/GetPulse
 
@@ -769,23 +868,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
+import java.util.Objects;
 
 var result = UserGetPulseService.post();
 
-if (result.success())
-    System.out.println(result.data().pulse());
+if (result.R_Success())
+    System.out.println(result.Pulse());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Pulse": 52400
 }
 ```
@@ -808,20 +912,36 @@ else
 
 ```java
 import ir.zarincall.sdk.services.UserTransferPulseService;
+import java.util.Objects;
 
 var result = UserTransferPulseService.post(
     "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54",
     5000, "شارژ ماهانه‌ی شعبه");
 
-if (result.success())
+if (result.R_Success())
     System.out.println("اعتبار منتقل شد.");
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از <code dir="ltr">R_Success()</code> بخوانید.
 
 > **نکته:** این سرویس اعتبار را از حساب شما منتقل می‌کند؛ پیش از فراخوانی، شناسه‌ی کاربر و مقدار پالس را بررسی کنید.
 
@@ -846,25 +966,30 @@ else
 ```java
 import ir.zarincall.sdk.services.UserSignUpService;
 import ir.zarincall.sdk.services.UserSignUpService.UserSignUpRequest;
+import java.util.Objects;
 
 var result = UserSignUpService.post(new UserSignUpRequest(
     "09120000000", "دامنه‌ی دریافتی از پشتیبانی", null,
     "نام کاربر", "نام خانوادگی کاربر", null, null));
 
-if (result.success())
-    System.out.println(result.data().id());
+if (result.R_Success())
+    System.out.println(result.ID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "3e8b5c71-0f4a-4962-a7d3-91c6e2f80b54"
 }
 ```
@@ -888,30 +1013,35 @@ else
 import ir.zarincall.sdk.services.VoiceUploadBase64Service;
 
 import java.nio.file.Path;
+import java.util.Objects;
 
 var result = VoiceUploadBase64Service.post(Path.of("welcome.wav"));
 
-if (result.success())
-    System.out.println(result.data().voiceId());
+if (result.R_Success())
+    System.out.println(result.VoiceID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92"
 }
 ```
 
 <div dir="rtl">
 
-> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">post(Path)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، <code dir="ltr">success()</code> برابر `false` است و دلیل در <code dir="ltr">message()</code> می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">post(fileName, fileByteBase64)</code> استفاده کنید.
+> **نکته:** برای بارگذاری از روی دیسک کافی است مسیر فایل را به <code dir="ltr">post(Path)</code> بدهید؛ SDK نام و محتوای Base64 را خودش آماده می‌کند. اگر فایل در دسترس نباشد، <code dir="ltr">R_Success()</code> برابر `false` است و دلیل در <code dir="ltr">R_Message()</code> می‌آید. اگر محتوای Base64 را از پیش دارید، از <code dir="ltr">post(fileName, fileByteBase64)</code> استفاده کنید.
 
 ### دریافت مشخصات فایل صوتی — Voice/Get
 
@@ -925,23 +1055,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.VoiceGetService;
+import java.util.Objects;
 
 var result = VoiceGetService.post("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.success())
-    System.out.println(result.data().data().title() + ": " + result.data().data().duration());
+if (result.R_Success())
+    System.out.println(result.Data().Title() + ": " + result.Data().Duration());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
     "AddDate": "2026-12-20T09:15:00",
@@ -958,7 +1093,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** مشخصات فایل داخل <code dir="ltr">result.data().data()</code> است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
+> **نکته:** مشخصات فایل داخل <code dir="ltr">result.Data()</code> است. `VoiceStatus` عدد صحیح و یکی از مقدارهای `0`، `2` و `3` است.
 
 ### حذف فایل صوتی — Voice/Delete
 
@@ -972,18 +1107,34 @@ else
 
 ```java
 import ir.zarincall.sdk.services.VoiceDeleteService;
+import java.util.Objects;
 
 var result = VoiceDeleteService.post("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.success())
+if (result.R_Success())
     System.out.println("فایل صوتی حذف شد.");
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-این سرویس فیلد نتیجه ندارد و <code dir="ltr">data()</code> همیشه `null` است.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از <code dir="ltr">R_Success()</code> بخوانید.
 
 > **نکته:** این سرویس فایل صوتی را از حساب شما حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -1007,23 +1158,28 @@ else
 ```java
 import ir.zarincall.sdk.services.VoiceListService;
 import ir.zarincall.sdk.services.VoiceListService.VoiceListRequest;
+import java.util.Objects;
 
 var result = VoiceListService.post(new VoiceListRequest(null, null, null, 1, 20, "نوبت"));
 
-if (result.success())
-    System.out.println("تعداد: " + result.data().dataList().size());
+if (result.R_Success())
+    System.out.println("تعداد: " + result.DataList().size());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "DataList": [
     {
       "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
@@ -1042,7 +1198,7 @@ else
 
 <div dir="rtl">
 
-> **نکته:** فهرست فایل‌ها داخل <code dir="ltr">result.data().dataList()</code> است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است. برای فهرست بدون فیلتر، <code dir="ltr">post()</code> یا <code dir="ltr">post(new VoiceListRequest(page, pageSize))</code> را فراخوانی کنید.
+> **نکته:** فهرست فایل‌ها داخل <code dir="ltr">result.DataList()</code> است و مشخصات هر عضو با خروجی `Voice/Get` یکسان است. برای فهرست بدون فیلتر، <code dir="ltr">post()</code> یا <code dir="ltr">post(new VoiceListRequest(page, pageSize))</code> را فراخوانی کنید.
 
 ### دریافت محتوای فایل صوتی — Voice/Download
 
@@ -1056,23 +1212,28 @@ else
 
 ```java
 import ir.zarincall.sdk.services.VoiceDownloadService;
+import java.util.Objects;
 
 var result = VoiceDownloadService.post("6F2C9A14-73B8-4D05-9E61-C8A7150B3D92");
 
-if (result.success())
-    System.out.println(result.data().fileName() + ": " + result.data().fileByteBase64().length());
+if (result.R_Success())
+    System.out.println(result.FileName() + ": " + result.FileByteBase64().length());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "FileName": "welcome.wav",
   "FileByteBase64": "UklGRiQAAABXQVZF..."
 }
@@ -1098,24 +1259,29 @@ else
 
 ```java
 import ir.zarincall.sdk.services.VoiceTextToVoiceService;
+import java.util.Objects;
 
 var result = VoiceTextToVoiceService.post(
     "یادآوری نوبت", 2, "نوبت شما فردا ساعت ده صبح است.", 7, 1);
 
-if (result.success())
-    System.out.println(result.data().voiceId());
+if (result.R_Success())
+    System.out.println(result.VoiceID());
 else
-    System.out.println(result.message());
+    System.out.println(Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "6F2C9A14-73B8-4D05-9E61-C8A7150B3D92",
   "VoiceBase64": null
 }
@@ -1127,7 +1293,7 @@ else
 
 ## ۷. سناریوهای پرکاربرد
 
-در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `success() == false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود.
+در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `R_Success() == false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود.
 
 ### سناریو ۱ — ورود با کد تایید تلفنی
 
@@ -1139,13 +1305,13 @@ else
 import ir.zarincall.sdk.services.MessageSendOTPService;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class OtpLogin {
     private record Otp(String code, Instant sentAt) { }
     private final ConcurrentHashMap<String, Otp> store = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
-
     public String send(String number) {
         if (number == null || !number.matches("0[0-9]{10}")) return "شماره معتبر نیست.";
         Otp last = store.get(number);
@@ -1153,7 +1319,7 @@ public class OtpLogin {
         Otp otp = new Otp(String.valueOf(random.nextInt(100000, 1000000)), Instant.now());
         store.put(number, otp);
         var result = MessageSendOTPService.post(otp.code(), number);
-        return result.success() ? "کد تایید با تماس تلفنی برای شما خوانده می‌شود." : result.message();
+        return result.R_Success() ? "کد تایید با تماس تلفنی برای شما خوانده می‌شود." : Objects.toString(result.R_Message(), result.R_Error());
     }
     public boolean verify(String number, String input) {
         Otp otp = store.get(number);
@@ -1175,7 +1341,7 @@ public class OtpLogin {
 
 ```java
 import ir.zarincall.sdk.services.*;
-import java.util.List;
+import java.util.*;
 
 public class VoiceMessage {
     public static String send(String text, String number) {
@@ -1183,19 +1349,19 @@ public class VoiceMessage {
         if (number == null || !number.matches("0[0-9]{10}")) return "شماره معتبر نیست.";
 
         var voice = VoiceTextToVoiceService.post("یادآوری نوبت", 2, text, 7, 1);
-        if (!voice.success()) return "خطا در ساخت صوت: " + voice.message();
-        if (voice.data() == null || voice.data().voiceId() == null) return "شناسه‌ی فایل صوتی دریافت نشد.";
+        if (!voice.R_Success()) return "خطا در ساخت صوت: " + Objects.toString(voice.R_Message(), voice.R_Error());
+        if (voice.VoiceID() == null) return "شناسه‌ی فایل صوتی دریافت نشد.";
 
-        var message = MessageSendService.post(voice.data().voiceId(), List.of(number));
-        if (!message.success()) return "خطا در ارسال: " + message.message();
-        return "شناسه‌ی پیام (MsgID): " + message.data().msgId();
+        var message = MessageSendService.post(voice.VoiceID(), List.of(number));
+        if (!message.R_Success()) return "خطا در ارسال: " + Objects.toString(message.R_Message(), message.R_Error());
+        return "شناسه‌ی پیام (MsgID): " + message.MsgID();
     }
 
     public static String status(String msgId) {
         var status = MessageGetService.post(msgId);
-        if (!status.success()) return "خطا در دریافت وضعیت: " + status.message();
-        var info = status.data().data();
-        return "موفق: " + info.recSuccess() + "، ناموفق: " + info.recFailed();
+        if (!status.R_Success()) return "خطا در دریافت وضعیت: " + Objects.toString(status.R_Message(), status.R_Error());
+        var info = status.Data();
+        return "موفق: " + info.RecSuccess() + "، ناموفق: " + info.RecFailed();
     }
 }
 ```
@@ -1210,7 +1376,7 @@ public class VoiceMessage {
 
 ```java
 import ir.zarincall.sdk.services.*;
-import java.util.List;
+import java.util.*;
 
 public class BulkMessage {
     private static final int MINIMUM_PULSE = 1000;
@@ -1220,12 +1386,12 @@ public class BulkMessage {
             return "فهرست گیرندگان معتبر نیست.";
 
         var balance = UserGetPulseService.post();
-        if (!balance.success()) return "خطا در دریافت اعتبار: " + balance.message();
-        if (balance.data() == null || balance.data().pulse() < MINIMUM_PULSE) return "اعتبار کافی نیست.";
+        if (!balance.R_Success()) return "خطا در دریافت اعتبار: " + Objects.toString(balance.R_Message(), balance.R_Error());
+        if (balance.Pulse() < MINIMUM_PULSE) return "اعتبار کافی نیست.";
 
         var message = MessageSendService.post(voiceId, numbers);
-        if (!message.success()) return "خطا در ارسال: " + message.message();
-        return "شناسه‌ی پیام (MsgID): " + message.data().msgId();
+        if (!message.R_Success()) return "خطا در ارسال: " + Objects.toString(message.R_Message(), message.R_Error());
+        return "شناسه‌ی پیام (MsgID): " + message.MsgID();
     }
 }
 ```
@@ -1254,13 +1420,14 @@ curl https://ws.zarincall.ir/apiv2/Connection/Check
 
 ```java
 import ir.zarincall.sdk.services.UserGetPulseService;
+import java.util.Objects;
 
 var result = UserGetPulseService.post();
 
-if (result.success())
-    System.out.println("کلید معتبر است. مانده‌ی اعتبار: " + result.data().pulse());
+if (result.R_Success())
+    System.out.println("کلید معتبر است. مانده‌ی اعتبار: " + result.Pulse());
 else
-    System.out.println("خطا " + result.code() + ": " + result.message());
+    System.out.println("خطا " + result.R_Code() + ": " + Objects.toString(result.R_Message(), result.R_Error()));
 ```
 
 <div dir="rtl">
@@ -1269,12 +1436,12 @@ else
 
 ## ۹. مدیریت خطا
 
-فقط <code dir="ltr">success()</code> را بررسی کنید:
+فقط <code dir="ltr">R_Success()</code> را بررسی کنید:
 
-- مقدار `success() == true` یعنی پاسخ پردازش شده و قابل استفاده است و <code dir="ltr">data()</code> نتیجه‌ی موردنظر را دارد.
-- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در <code dir="ltr">message()</code> و معادل عددی همان دلیل در <code dir="ltr">code()</code> است.
+- مقدار `true` یعنی سرویس موفق بوده و فیلدهای نتیجه قابل استفاده‌اند.
+- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `R_Message` یا `R_Error` و کد آن در `R_Code` است.
 
-مقدار `code() == 403` یعنی مشکل در کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب <code dir="ltr">ApiResult&lt;T&gt;</code> برمی‌گردند.
+مقدار `R_Code() == 403` یعنی مشکل کلید یا محدودیت IP آن. پاسخ سرور با هر کد HTTP، حتی ۴۰۳، با همین ساختار برمی‌گردد.
 
 خطاهای رایج:
 
